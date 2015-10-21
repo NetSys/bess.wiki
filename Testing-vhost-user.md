@@ -68,12 +68,12 @@ Sample output from bessctl looks as shown below.
 
 <pre>
 $ monitor ports 
-13:17:52.486762  INC   Mbps      Mpps   dropped  OUT   Mbps      Mpps   dropped
--------------------------------------------------------------------------------
-p0/vhost_user           0.0     0.000         0      6331.4     9.422     25721
-p1/vhost_user        6282.7     9.349         0         0.0     0.000         0
--------------------------------------------------------------------------------
-Total                6282.7     9.349         0      6331.4     9.422     25721
+13:17:52.486762 INC   Mbps      Mpps  dropped  OUT   Mbps      Mpps  dropped
+----------------------------------------------------------------------------
+p0/vhost_user          0.0     0.000        0      6331.4     9.422    25721
+p1/vhost_user       6282.7     9.349        0         0.0     0.000        0
+----------------------------------------------------------------------------
+Total               6282.7     9.349        0      6331.4     9.422    25721
 </pre>
 
 To improve the forwarding performance, affinitize the QEMU vCPU used in L2FWD to one physical core on the host using taskset.
