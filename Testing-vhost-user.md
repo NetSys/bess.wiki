@@ -1,4 +1,4 @@
-
+Assumption for this example - 2 Phy ports are bound to DPDK
 Start bessd
 <pre>
 bin/bessd
@@ -7,39 +7,39 @@ bin/bessd
 Connect to it using bessctl and run the following conf file.
 <pre>
 bin/bessctl.py
-$ run conf/svh2vhs.ringo
+$ add port PMD phy0 port_id=0
+$ add port PMD phy1 port_id=1
+
+$ add port vhost_user vh0
+$ add port vhost_user vh1
+
+$ add module PortInc pi0 "phy0"
+$ add module PortInc pi1 "phy1"
+
+$ add module PortOut po0 "phy0"
+$ add module PortOut po1 "phy1"
+
+$ add module PortInc pi2 "vh0"
+$ add module PortInc pi3 "vh1"
+
+$ add module PortOut po2 "vh0"
+$ add module PortOut po3 "vh1"
+
+$ add connection pi0 po2
+$ add connection pi2 po0
+
+$ add connection pi1 po3
+$ add connection pi3 po1
+
+show pipeline
 </pre>
 
 
-Below are the contents of ringo file to create 2 vhost-user ports on softnic named p0 and p1. This will create the following sockets respectively - `/tmp/sn_vhost_p0` and `/tmp/sn_vhost_p1`. These will be passed as arguments to `-chardev path` when the VM will be launched. Also created are source and sink module instances to generate and terminate traffic. The timestamp and measure module instances are used to measure the throughput.
+This will create the following sockets respectively - `/tmp/sn_vhost_vh0` and `/tmp/sn_vhost_vh1`. These will be passed as arguments to `-chardev path` when the VM will be launched.
 
-<pre>
-import time
-
-vh0 = Port(driver='vhost_user',name='p0')
-vh1 = Port(driver='vhost_user',name='p1')
-
-p_out = PortOut(arg=vh0)
-p_inc = PortInc(arg=vh1)
-
-#go start the VM
-time.sleep(120)
-
-a = Source()
-t = Timestamp()
-m = Measure()
-b = Sink()
-
-a.connect(t).connect(p_out)
-p_inc.connect(m).connect(b)
-</pre>
-
-Go start the VM as shown below.
-
-<pre>
 ./qemu-system-x86_64 -enable-kvm -cpu host -m 1024M -smp 2,threads=1,sockets=1 \
--chardev socket,id=char0,path=/tmp/sn_vhost_p0 -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce -device virtio-net-pci,netdev=mynet0,mac=52:54:00:02:d9:00 \
--chardev socket,id=char1,path=/tmp/sn_vhost_p1 -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce -device virtio-net-pci,netdev=mynet1,mac=52:54:00:02:d9:01 \
+-chardev socket,id=char0,path=/tmp/sn_vhost_vh0 -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce -device virtio-net-pci,netdev=mynet0,mac=52:54:00:02:d9:00 \
+-chardev socket,id=char1,path=/tmp/sn_vhost_vh1 -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce -device virtio-net-pci,netdev=mynet1,mac=52:54:00:02:d9:01 \
 -object memory-backend-file,id=mem,size=1024M,mem-path=/mnt/huge,share=on -numa node,memdev=mem -mem-prealloc -net user,hostfwd=tcp::10022-:22 -net nic /path/to/image
 </pre>
 
@@ -64,17 +64,7 @@ cd examples/l2fwd
 ./build/l2fwd -c 0x2 -n4 -- -q 2 -p 0x3
 </pre>
 
-Sample output from bessctl looks as shown below.
-
-<pre>
-$ monitor ports 
-13:17:52.486762 INC   Mbps      Mpps  dropped  OUT   Mbps      Mpps  dropped
-----------------------------------------------------------------------------
-p0/vhost_user          0.0     0.000        0      6331.4     9.422    25721
-p1/vhost_user       6282.7     9.349        0         0.0     0.000        0
-----------------------------------------------------------------------------
-Total               6282.7     9.349        0      6331.4     9.422    25721
-</pre>
+use `monitor ports` from bessctl to look at the stats.
 
 To improve the forwarding performance, affinitize the QEMU vCPU used in L2FWD to one physical core on the host using taskset.
 
