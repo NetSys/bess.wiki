@@ -13,17 +13,17 @@ $ add port PMD phy1 port_id=1
 $ add port vhost_user vh0
 $ add port vhost_user vh1
 
-$ add module PortInc pi0 "phy0"
-$ add module PortInc pi1 "phy1"
+$ add module PortInc pi0 {"port":"phy0"}
+$ add module PortInc pi1 {"port":"phy1"}
 
-$ add module PortOut po0 "phy0"
-$ add module PortOut po1 "phy1"
+$ add module PortOut po0 {"port":"phy0"}
+$ add module PortOut po1 {"port":"phy1"}
 
-$ add module PortInc pi2 "vh0"
-$ add module PortInc pi3 "vh1"
+$ add module PortInc pi2 {"port":"vh0"}
+$ add module PortInc pi3 {"port":"vh1"}
 
-$ add module PortOut po2 "vh0"
-$ add module PortOut po3 "vh1"
+$ add module PortOut po2 {"port":"vh0"}
+$ add module PortOut po3 {"port":"vh1"}
 
 $ add connection pi0 po2
 $ add connection pi2 po0
