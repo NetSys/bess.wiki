@@ -1,4 +1,4 @@
-In terminal A, start up a container, note its PID, and exec into bash to check the interfaces
+In terminal A, start up a container, note its `pid`, and exec into `bash` to check the interfaces
 
     $ docker run --name=test_container --tty=false -d --net=none image_name > /dev/null
     $ pid=`sudo docker inspect -f {{.State.Pid}} test_container`
@@ -20,7 +20,7 @@ in terminal B run the BESS control shell and add a new port
     $ bessctrl
     localhost:10514 $ add port VPort vp1 container_pid=174445,name='test_container_eth0',ifname='eth0',ip_addr='192.168.10.1/24',mac_addr='02:00:00:00:00:02'
 
-back in terminal A, recheck the interfaces and confirm creation of eth0
+back in terminal A, recheck the interfaces and confirm creation of `eth0`
 
     root@22ea9bc362da:/# ifconfig
     eth0      Link encap:Ethernet  HWaddr 02:00:00:00:00:02
