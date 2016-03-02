@@ -43,6 +43,9 @@ back in terminal A, recheck the interfaces and confirm creation of eth0
 
 
 
+---
+***
+
 
 To build the idle image, grab the source from ____, then
 
