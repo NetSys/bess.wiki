@@ -1,2 +1,2 @@
 * bessctl daemon start
-* directly
+* sudo bess/bin/bessd
