@@ -50,3 +50,14 @@ As discussed in REFERENCE NEEDED HERE, BESS will process each packet according t
     localhost:10514 $ add module PortOut vp2_out {"port":"vp2"}
     localhost:10514 $ add module PortInc vp2_inc {"port":"vp2"}
 
+Verify the modules have been created:
+
+    localhost:10514 $ show module
+      vp1_inc::PortInc (vp1/VPort)
+        Output gates:
+      vp1_out::PortOut (vp1/VPort)
+        Output gates:
+      vp2_out::PortOut (vp2/VPort)
+        Output gates:
+      vp2_inc::PortInc (vp2/VPort)
+        Output gates:
