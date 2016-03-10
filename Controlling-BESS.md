@@ -17,7 +17,7 @@ There are several categories of commands:
 * `run` --- invoke a BESS configuration
 * `add`/`delete` --- a port, module, or connection
 * `show` --- output cumulative information related to various entities, e.g., `pipeline`, `port`, `module`
-* `monitor` --- output current information, repeated at a one second interval, related to various entites
+* `monitor` --- output current information, repeated at a one second interval
 * `tcpdump` --- inspect packetized traffic passing through a given module's output gate (`ogate`)
 
 
