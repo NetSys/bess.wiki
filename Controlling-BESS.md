@@ -61,3 +61,5 @@ Verify the modules have been created:
         Output gates:
       vp2_inc::PortInc (vp2/VPort)
         Output gates:
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/namespace_BESS_example.PNG)
