@@ -20,7 +20,25 @@ There are several categories of commands:
 * `monitor` --- output current information, repeated at a one second interval
 * `tcpdump` --- inspect packetized traffic passing through a given module's output gate (`ogate`)
 
+Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) to launch two network namespaces and create BESS ports for each (named `vp1` and `vp2` respectively).  Then type `show port` to see both ports.
 
+    localhost:10514 $ show port
+      vp1/VPort
+        Incoming (external -> BESS):
+          packets: 0
+          dropped: 0
+          bytes  : 0
+        Outgoing (BESS -> external):
+          packets: 0
+          dropped: 0
+          bytes  : 0
+      vp2/VPort
+        Incoming (external -> BESS):
+          packets: 0
+          dropped: 0
+          bytes  : 0
+        Outgoing (BESS -> external):
+          packets: 0
+          dropped: 0
+          bytes  : 0
 
-
-     localhost:10514 $ add port VPort NS container_pid=NETWORK_NAMESPACE_PID,name='test_namespace_eth0',ifname='eth0',ip_addr='192.168.10.1/24',mac_addr='02:00:00:00:00:02'
