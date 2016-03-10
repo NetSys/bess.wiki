@@ -73,4 +73,24 @@ Verify the modules have been created:
       vp2_inc::PortInc (vp2/VPort)
         Output gates:
 
+Finally, hook up each namespace's PortInc module to the other namespace's PortOut module
+
+    localhost:10514 $ add connection vp1_inc vp2_out
+    localhost:10514 $ add connection vp2_inc vp1_out
+    
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/D.PNG)
+
+Verify the connections have been created in BESS
+
+    localhost:10514 $ show pipeline
+    +-----------+        +-----------+
+    |  vp1_inc  |        |  vp2_out  |
+    |  PortInc  |  0:0   |  PortOut  |
+    | vp1/VPort | -----> | vp2/VPort |
+    +-----------+        +-----------+
+    +-----------+        +-----------+
+    |  vp2_inc  |        |  vp1_out  |
+    |  PortInc  |  0:0   |  PortOut  |
+    | vp2/VPort | -----> | vp1/VPort |
+    +-----------+        +-----------+
+
