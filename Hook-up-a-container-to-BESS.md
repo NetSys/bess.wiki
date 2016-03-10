@@ -48,6 +48,7 @@ Back in terminal A, recheck the interfaces and confirm creation of `eth0`
 
 To build the idle image
 
-    $ git clone https://fill_in_here 
+    $ git clone https://github.com/joshreich/idle_container.git 
+    $ cd idle_container
     $ make
     $ sudo docker build -t idle .
