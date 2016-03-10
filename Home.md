@@ -3,6 +3,6 @@ Welcome to the bess wiki!
 * [Install](https://github.com/NetSys/bess/blob/develop/docs/install.md)
 * [Run](https://github.com/NetSys/bess/blob/develop/docs/howtorun.md)
 * Hook up port to a [VM](https://github.com/NetSys/bess/wiki/Hook-up-a-VM-to-BESS), [container](https://github.com/NetSys/bess/wiki/Hook-up-a-container-to-BESS), [namespace](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS), or process
-* [Control/Use/Operate](https://github.com/NetSys/bess/wiki/Controlling-BESS) (monitoring statistics, rate limiting, buffering)
+* [Control behavior](https://github.com/NetSys/bess/wiki/Controlling-BESS) (monitoring statistics, rate limiting, buffering)
 * Adding modules
 * Native applications
