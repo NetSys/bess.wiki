@@ -42,3 +42,11 @@ Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-
           dropped: 0
           bytes  : 0
 
+As discussed in REFERENCE NEEDED HERE, BESS will process each packet according to a pipeline specified as a directed graph connecting modules, where each module defines one logical processing step.  Consequently, we create two modules for each port, one for packets coming out of the port and into BESS and one for packets leaving BESS and coming into the port.
+
+    localhost:10514 $ add module PortOut vp1_out {"port":"vp1"}
+    localhost:10514 $ add module PortInc vp1_inc {"port":"vp1"}
+    
+    localhost:10514 $ add module PortOut vp2_out {"port":"vp2"}
+    localhost:10514 $ add module PortInc vp2_inc {"port":"vp2"}
+
