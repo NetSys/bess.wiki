@@ -20,7 +20,16 @@ There are several categories of commands:
 * `monitor` --- output current information, repeated at a one second interval
 * `tcpdump` --- inspect packetized traffic passing through a given module's output gate (`ogate`)
 
-Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) to launch two network namespaces and create BESS ports for each (named `vp1` and `vp2` respectively).  Then type `show port` to see both ports.
+Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) to launch two network namespaces
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/A.PNG)
+
+ and create BESS ports for each (named `vp1` and `vp2` respectively).  
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/B.PNG)
+
+
+Then type `show port` to see both ports.
 
     localhost:10514 $ show port
       vp1/VPort
@@ -50,6 +59,8 @@ As discussed in REFERENCE NEEDED HERE, BESS will process each packet according t
     localhost:10514 $ add module PortOut vp2_out {"port":"vp2"}
     localhost:10514 $ add module PortInc vp2_inc {"port":"vp2"}
 
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
+
 Verify the modules have been created:
 
     localhost:10514 $ show module
@@ -62,4 +73,4 @@ Verify the modules have been created:
       vp2_inc::PortInc (vp2/VPort)
         Output gates:
 
-![](https://github.com/NetSys/bess/blob/develop/docs/images/namespace_BESS_example.PNG)
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/D.PNG)
