@@ -23,4 +23,4 @@ There are several categories of commands:
 
 
 
-    add port VPort NS container_pid=38405,name='test_namespace_eth0',ifname='eth0',ip_addr='192.168.10.1/24',mac_addr='02:00:00:00:00:02'
+    localhost:10514 $ add port VPort NS container_pid=NETWORK_NAMESPACE_PID,name='test_namespace_eth0',ifname='eth0',ip_addr='192.168.10.1/24',mac_addr='02:00:00:00:00:02'
