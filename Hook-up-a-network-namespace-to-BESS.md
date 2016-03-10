@@ -1,9 +1,8 @@
 In terminal A, start up a network namespace, exec a process, note its `pid`, and exec into `bash` to check the interfaces
 
     $ sudo ip netns add test_namespace
-    $ sudo ip netns exec test_namespace sleep 1000000
+    $ sudo ip netns exec test_namespace sleep 1000000 &
     $ sudo ip netns pids test_namespace
-    $ echo $pid
     174939
     $ sudo nsenter -n -t 174939 bash 
     # ifconfig
