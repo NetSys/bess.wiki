@@ -133,3 +133,22 @@ which verifies connectivity and then examine the pipeline again, noting the traf
     |  PortInc  |  0:5   |  PortOut  |
     | vp2/VPort | -----> | vp1/VPort |
     +-----------+        +-----------+
+
+Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
+
+    localhost:10514 $ add port vhost_user vh_wan
+    localhost:10514 $ add port vhost_user vh_lan
+
+and verify that the associated character devices to which we will hook up our VM have been created
+
+    $ ls /tmp/sn_vhost_*
+    /tmp/sn_vhost_vh_lan  /tmp/sn_vhost_vh_wan
+
+then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
+
+    josh@c1:~$ sudo qemu-system-x86_64 -enable-kvm -cpu host -m 1024M -smp 2,threads=1,sockets=1 -chardev socket,id=char0,path=/tmp/sn_vhost_vh_lan -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce -device virtio-net-pci,netdev=mynet0,mac=52:54:00:02:d9:00 -chardev socket,id=char1,path=/tmp/sn_vhost_vh_wan -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce -device virtio-net-pci,netdev=mynet1,mac=52:54:00:02:d9:01 -object memory-backend-file,id=mem,size=1024M,mem-path=/mnt/huge,share=on -numa node,memdev=mem -mem-prealloc -net user,host fwd=tcp::10022-:22 -net nic -nographic vm/vyos_fw.img
+    Warning: path not on HugeTLBFS: /mnt/huge
+    qemu-system-x86_64: -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce: chardev "char0" went up
+    qemu-system-x86_64: -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce: chardev "char1" went up
+    Press ESC to enter the Grub menu...
+
