@@ -318,3 +318,24 @@ and note that `nmap` now reports 25001 as being `filtered` instead of `closed`. 
 
 (alternately, we could have run `tcpdump vpni 0` in `bessctl`)
 
+---
+
+## Scripting
+
+    $ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=100000000
+    $ bessctl monitor port
+    Monitoring ports: pmd0, pmd1
+
+    11:04:43.891292       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
+    ------------------------------------------------------------------------------------------------
+    pmd0/PMD                       0.0     0.000         0                  50.0     0.074         0
+    pmd1/PMD                       0.0     0.000         0                  50.0     0.074         0
+    ------------------------------------------------------------------------------------------------
+    Total                          0.0     0.000         0                 100.0     0.149         0
+
+    11:04:44.893189       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
+    ------------------------------------------------------------------------------------------------
+    pmd0/PMD                       0.0     0.000         0                  50.0     0.074         0
+    pmd1/PMD                       0.0     0.000         0                  50.0     0.074         0
+    ------------------------------------------------------------------------------------------------
+    Total                          0.0     0.000         0                 100.0     0.149         0
