@@ -269,3 +269,16 @@ and rewire the connections
     localhost:10514 $ add connection vpni npo
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/J.PNG)
+
+Attempt to ping from `C` to `N` once again
+
+    root@c1:~# ping -c 3 192.168.10.2
+    PING 192.168.10.2 (192.168.10.2) 56(84) bytes of data.
+    64 bytes from 192.168.10.2: icmp_seq=1 ttl=64 time=1.11 ms
+    64 bytes from 192.168.10.2: icmp_seq=2 ttl=64 time=0.368 ms
+    64 bytes from 192.168.10.2: icmp_seq=3 ttl=64 time=0.201 ms
+
+    --- 192.168.10.2 ping statistics ---
+    3 packets transmitted, 3 received, 0% packet loss, time 2000ms
+    rtt min/avg/max/mdev = 0.201/0.561/1.114/0.396 ms
+
