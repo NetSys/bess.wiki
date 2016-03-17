@@ -20,11 +20,11 @@ There are several categories of commands:
 * `monitor` --- output current information, repeated at a one second interval
 * `tcpdump` --- inspect packetized traffic passing through a given module's output gate (`ogate`)
 
-Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) to launch two network namespaces
+Follow the instructions to launch one [network namespace](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) `N` and one [docker container](https://github.com/NetSys/bess/wiki/Hook-up-a-container-to-BESS) `C`
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/A.PNG)
 
- and create BESS ports for each (named `vp1` and `vp2` respectively).  
+ and create BESS ports for each (named `np` and `cp` respectively).  
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/B.PNG)
 
@@ -32,7 +32,7 @@ Follow the [instructions](https://github.com/NetSys/bess/wiki/Hook-up-a-network-
 Then type `show port` to see both ports.
 
     localhost:10514 $ show port
-      vp1/VPort
+      np/VPort
         Incoming (external -> BESS):
           packets: 0
           dropped: 0
@@ -41,7 +41,7 @@ Then type `show port` to see both ports.
           packets: 0
           dropped: 0
           bytes  : 0
-      vp2/VPort
+      cp/VPort
         Incoming (external -> BESS):
           packets: 0
           dropped: 0
@@ -53,30 +53,30 @@ Then type `show port` to see both ports.
 
 As discussed in REFERENCE NEEDED HERE, BESS will process each packet according to a pipeline specified as a directed graph connecting modules, where each module defines one logical processing step.  Consequently, we create two modules for each port, one for packets coming out of the port and into BESS and one for packets leaving BESS and coming into the port.
 
-    localhost:10514 $ add module PortOut vp1_out {"port":"vp1"}
-    localhost:10514 $ add module PortInc vp1_inc {"port":"vp1"}
+    localhost:10514 $ add module PortOut npo {"port":"np"}
+    localhost:10514 $ add module PortInc npi {"port":"np"}
     
-    localhost:10514 $ add module PortOut vp2_out {"port":"vp2"}
-    localhost:10514 $ add module PortInc vp2_inc {"port":"vp2"}
+    localhost:10514 $ add module PortOut cpo {"port":"cp"}
+    localhost:10514 $ add module PortInc cpi {"port":"cp"}
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
 Verify the modules have been created:
 
     localhost:10514 $ show module
-      vp1_inc::PortInc (vp1/VPort)
+      npi::PortInc (np/VPort)
         Output gates:
-      vp1_out::PortOut (vp1/VPort)
+      npo::PortOut (np/VPort)
         Output gates:
-      vp2_out::PortOut (vp2/VPort)
+      cpo::PortOut (cp/VPort)
         Output gates:
-      vp2_inc::PortInc (vp2/VPort)
+      cpi::PortInc (cp/VPort)
         Output gates:
 
 Finally, hook up each namespace's PortInc module to the other namespace's PortOut module
 
-    localhost:10514 $ add connection vp1_inc vp2_out
-    localhost:10514 $ add connection vp2_inc vp1_out
+    localhost:10514 $ add connection npi cpo
+    localhost:10514 $ add connection cpi npo
     
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/D.PNG)
 
@@ -84,31 +84,31 @@ Verify the connections have been created in BESS
 
     localhost:10514 $ show pipeline
     +-----------+        +-----------+
-    |  vp1_inc  |        |  vp2_out  |
+    |    cpi    |        |    npo    |
     |  PortInc  |  0:0   |  PortOut  |
-    | vp1/VPort | -----> | vp2/VPort |
+    |  cp/VPort | -----> |  np/VPort |
     +-----------+        +-----------+
     +-----------+        +-----------+
-    |  vp2_inc  |        |  vp1_out  |
+    |    npi    |        |    cpo    |
     |  PortInc  |  0:0   |  PortOut  |
-    | vp2/VPort | -----> | vp1/VPort |
+    |  np/VPort | -----> |  cp/VPort |
     +-----------+        +-----------+
-
+  
 Observe the `0:0` above each connection.  The first number is the "ogate" from the module, here zero.  The second number is the number of packets that have travelled across this connection.  Looking at the modules again, we see that ogates have appeared on both `vp1_inc` and `vp2_inc` (as packets leave each to the next module---`vp2_out` and `vp1_out`, respectively---in their pipelines), while neither `vp2_out` nor `vp1_out` posses ogates (as both are the last module in their respective pipelines)
 
     localhost:10514 $ show module
-      vp1_inc::PortInc (vp1/VPort)
+      npi::PortInc (np/VPort)
         Output gates:
-              0: batches 0                packets 0                -> vp2_out
-      vp1_out::PortOut (vp1/VPort)
+              0: batches 0                packets 0                -> cpo
+      npo::PortOut (np/VPort)
         Output gates:
-      vp2_out::PortOut (vp2/VPort)
+      cpo::PortOut (cp/VPort)
         Output gates:
-      vp2_inc::PortInc (vp2/VPort)
+      cpi::PortInc (cp/VPort)
         Output gates:
-              0: batches 0                packets 0                -> vp1_out
+              0: batches 0                packets 0                -> npo
 
-Send several ping packets from one namespace to the other, e.g., in namespace1
+Send several ping packets from `N` to `C`
 
     root@server:~# ping -c 3 192.168.10.2
     PING 192.168.10.2 (192.168.10.2) 56(84) bytes of data.
@@ -124,19 +124,20 @@ which verifies connectivity and then examine the pipeline again, noting the traf
 
     localhost:10514 $ show pipeline
     +-----------+        +-----------+
-    |  vp1_inc  |        |  vp2_out  |
+    |    cpi    |        |    npo    |
     |  PortInc  |  0:5   |  PortOut  |
-    | vp1/VPort | -----> | vp2/VPort |
+    |  cp/VPort | -----> |  np/VPort |
     +-----------+        +-----------+
     +-----------+        +-----------+
-    |  vp2_inc  |        |  vp1_out  |
+    |    npi    |        |    cpo    |
     |  PortInc  |  0:5   |  PortOut  |
-    | vp2/VPort | -----> | vp1/VPort |
+    |  np/VPort | -----> |  cp/VPort |
     +-----------+        +-----------+
+  
 
 We can also inspect packet contents in the CLI, which provides its own `tcpdump` command.
 
-    localhost:10514 $ tcpdump vp1_inc 0
+    localhost:10514 $ tcpdump cpi 0
       Running: tcpdump -r /tmp/tmpQsq36c
     reading from file /tmp/tmpQsq36c, link-type EN10MB (Ethernet)
 
@@ -147,7 +148,7 @@ We will compare this output against `tcpdump`, run inside our second container
     tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
     listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
 
-We now send packets from `nmap` from our namespace to our container
+We now send packets from `nmap` from `N` to `C`
 
     root@server:~# nmap -p 25001 192.168.10.2
 
@@ -167,7 +168,7 @@ and compare the output of `tcpdump` on `bessctl`
     18:43:41.483638 IP 192.168.10.1.39703 > 192.168.10.2.25001: Flags [S], seq 4020619217, win 1024, options [mss 1460], length 0
     18:43:46.387135 ARP, Reply 192.168.10.1 is-at 02:00:00:00:00:02 (oui Unknown), length 28
 
-against that of the container
+against that of `N`
 
     root@6a3369457960:/# tcpdump -i eth0
     tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
@@ -181,34 +182,39 @@ against that of the container
     01:43:46.387080 ARP, Request who-has 192.168.10.1 tell 192.168.10.2, length 28
     01:43:46.387145 ARP, Reply 192.168.10.1 is-at 02:00:00:00:00:02 (oui Unknown), length 28
 
-
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/E.PNG)
 
+Noting that several of the packets seen in the latter are missing from the former.  The difference stems from the point of measurement.  In `bessctrl` we are observing just those packets leaving `C` on `eth0`, while in `N` we are seeing packets in both directions on its `eth0`.
 
 ---
+
+Next we will add a VNF packaged as a virtual machine.  To begin we will remove the connections between `C` and `N`
+
+localhost:10514 $ delete connection vp1_inc ogate 0
+localhost:10514 $ delete connection vp2_inc ogate 0
+
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
+Now, let's add a VM into our pipeline, by first adding two `vhost_user` ports
 
-Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
-
-    localhost:10514 $ add port vhost_user vh_wan
-    localhost:10514 $ add port vhost_user vh_lan
+    localhost:10514 $ add port vhost_user vpn
+    localhost:10514 $ add port vhost_user vpc
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/G.PNG)
 
 and verify that the associated character devices to which we will hook up our VM have been created
 
     $ ls /tmp/sn_vhost_*
-    /tmp/sn_vhost_vh_lan  /tmp/sn_vhost_vh_wan
+    /tmp/sn_vhost_vpc  /tmp/sn_vhost_vpn
 
 then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
 
     $ sudo qemu-system-x86_64 -enable-kvm -cpu host -m 1024M \
            -smp 2,threads=1,sockets=1 \
-           -chardev socket,id=char0,path=/tmp/sn_vhost_vh_lan \
+           -chardev socket,id=char0,path=/tmp/sn_vhost_vpn \
            -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce \
            -device virtio-net-pci,netdev=mynet0,mac=52:54:00:02:d9:00 \
-           -chardev socket,id=char1,path=/tmp/sn_vhost_vh_wan \
+           -chardev socket,id=char1,path=/tmp/sn_vhost_vpc \
            -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce \ 
            -device virtio-net-pci,netdev=mynet1,mac=52:54:00:02:d9:01 \
            -object memory-backend-file,id=mem,size=1024M,mem-path=/mnt/huge,share=on \
@@ -221,6 +227,21 @@ then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/H.PNG)
 
+To each port, we attach `PortInc` and `PortOut` modules
+
+    localhost:10514 $ add module PortOut vpno {"port":"vpn"}
+    localhost:10514 $ add module PortInc vpni {"port":"vpn"}
+
+    localhost:10514 $ add module PortOut vpco {"port":"vpc"}
+    localhost:10514 $ add module PortInc vpci {"port":"vpc"}
+
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/I.PNG)
+
+and rewire the connections
+
+    localhost:10514 $ add connection npi vpno
+    localhost:10514 $ add connection vpci cpo
+    localhost:10514 $ add connection cpi vpco
+    localhost:10514 $ add connection vpni npo
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/J.PNG)
