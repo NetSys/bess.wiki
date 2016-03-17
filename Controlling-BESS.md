@@ -64,9 +64,9 @@ As discussed in the [module documentation](https://github.com/NetSys/bess/blob/d
 Verify the modules have been created:
 
     localhost:10514 $ show module
-      npi::PortInc (np/VPort)
+      npo::PortInc (np/VPort)
         Output gates:
-      npo::PortOut (np/VPort)
+      npi::PortOut (np/VPort)
         Output gates:
       cpo::PortOut (cp/VPort)
         Output gates:
@@ -97,11 +97,11 @@ Verify the connections have been created in BESS
 Observe the `0:0` above each connection.  The first number is the "ogate" from the [module](https://github.com/NetSys/bess/blob/develop/docs/module_details.md), here zero.  The second number is the number of packets that have travelled across this connection.  Looking at the modules again, we see that ogates have appeared on both `npi` and `cpi` (as packets leave each to the next module---`cpo` and `npo`, respectively---in their pipelines), while neither `npo` nor `cpo` posses ogates (as both are the last module in their respective pipelines)
 
     localhost:10514 $ show module
-      npi::PortInc (np/VPort)
+      npo::PortInc (np/VPort)
         Output gates:
+      npi::PortOut (np/VPort)
+       Output gates:
               0: batches 0                packets 0                -> cpo
-      npo::PortOut (np/VPort)
-        Output gates:
       cpo::PortOut (cp/VPort)
         Output gates:
       cpi::PortInc (cp/VPort)
