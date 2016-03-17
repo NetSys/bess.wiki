@@ -1,7 +1,8 @@
 BESS provides several mechanisms to control its internal behavior
-* [CLI](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
+* [CLI](https://github.com/NetSys/bess/wiki/Controlling-BESS#cli)
 * [Scripting](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
-* [API]
+* [API](https://github.com/NetSys/bess/wiki/Controlling-BESS#api)
+
 
 ## CLI
 To launch the BESS CLI
