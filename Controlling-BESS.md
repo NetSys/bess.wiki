@@ -1,7 +1,7 @@
 BESS provides several mechanisms to control its internal behavior
 * [CLI](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
 * [Scripting](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
-* API: [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
+* [API]
 
 ## CLI
 To launch the BESS CLI
@@ -388,3 +388,11 @@ Let's look at the core code for our packet generator
     port_inc -> Sink()
 
 Several [example](https://github.com/NetSys/bess/tree/develop/bessctl/conf/samples) BESS scripts come packaged with the source code 
+
+---
+
+## API
+
+* Python [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), 
+* [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
+* Build whatever you'd like on top---OpenFlow interface is in progress.
