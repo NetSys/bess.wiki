@@ -181,12 +181,20 @@ against that of the container
     01:43:46.387080 ARP, Request who-has 192.168.10.1 tell 192.168.10.2, length 28
     01:43:46.387145 ARP, Reply 192.168.10.1 is-at 02:00:00:00:00:02 (oui Unknown), length 28
 
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/E.PNG)
+
+
 ---
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/D.PNG)
+
 
 Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
 
     localhost:10514 $ add port vhost_user vh_wan
     localhost:10514 $ add port vhost_user vh_lan
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/F.PNG)
 
 and verify that the associated character devices to which we will hook up our VM have been created
 
@@ -211,3 +219,10 @@ then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
     qemu-system-x86_64: -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce: chardev "char1" went up
     Press ESC to enter the Grub menu...
 
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/G.PNG)
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/H.PNG)
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/I.PNG)
+
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/J.PNG)
