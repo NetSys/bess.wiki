@@ -190,8 +190,8 @@ Noting that several of the packets seen in the latter are missing from the forme
 
 Next we will add a VNF packaged as a virtual machine.  To begin we will remove the connections between `C` and `N`
 
-    localhost:10514 $ delete connection vp1_inc ogate 0
-    localhost:10514 $ delete connection vp2_inc ogate 0
+    localhost:10514 $ delete connection cpi ogate 0
+    localhost:10514 $ delete connection npi ogate 0
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
