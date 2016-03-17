@@ -1,6 +1,6 @@
 BESS provides several mechanisms to control its internal behavior
-* CLI
-* [Scripting](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting): 
+* [CLI](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
+* [Scripting](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting)
 * API: [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
 
 ## CLI
