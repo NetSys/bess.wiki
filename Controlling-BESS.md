@@ -322,12 +322,32 @@ and note that `nmap` now reports 25001 as being `filtered` instead of `closed`. 
 
 ## Scripting
 
-`bessctl` can run a script in an extended python syntax that can call both `libbess-python` along with modules defined in BESS's c-language core code.  Instead of using `bessctl` in console mode, we will use its command line options to start our packet generator on server `c1` and then monitor the generator's output.
+`bessctl` can run a script in an extended python syntax that can call both `libbess-python` along with modules defined in BESS's c-language core code.  Instead of using `bessctl` in console mode, we will use its command line options to start our packet generator on server `c1`, show the pipeline and then monitor the generator's output.
 
-    user@c1$ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=5000000000 -- monitor port
+    user@c1$ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=5000000000 -- show pipeline -- monitor port
     WARNING: No route found for IPv6 destination :: (no default route?)
     Environment variable "PKT_SIZE" is not set. Using default value "60"
     Environment variable "NUM_FLOWS" is not set. Using default value "100"
+    +-----------+            +----------+
+    | port_inc0 |            |  sink0   |
+    |  PortInc  |  0:0       |   Sink   |
+    | pmd0/PMD  | ---------> |    -     |
+    +-----------+            +----------+
+    +-----------+            +----------+            +--------------+           +-----------+
+    |  source0  |            | rewrite0 |            |   rupdate0   |           | port_out0 |
+    |  Source   |  0:11648   | Rewrite  |  0:10080   | RandomUpdate |  0:9184   |  PortOut  |
+    |     -     | ---------> |    -     | ---------> |      -       | --------> | pmd0/PMD  |
+    +-----------+            +----------+            +--------------+           +-----------+
+    +-----------+            +----------+            +--------------+           +-----------+
+    |  source1  |            | rewrite1 |            |   rupdate1   |           | port_out1 |
+    |  Source   |  0:12064   | Rewrite  |  0:10208   | RandomUpdate |  0:9408   |  PortOut  |
+    |     -     | ---------> |    -     | ---------> |      -       | --------> | pmd1/PMD  |
+    +-----------+            +----------+            +--------------+           +-----------+
+    +-----------+            +----------+
+    | port_inc1 |            |  sink1   |
+    |  PortInc  |  0:0       |   Sink   |
+    | pmd1/PMD  | ---------> |    -     |
+    +-----------+            +----------+
     Monitoring ports: pmd0, pmd1
 
     11:15:36.716742       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
