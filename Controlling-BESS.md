@@ -232,7 +232,7 @@ and verify that the associated character devices to which we will hook up our VM
     $ ls /tmp/sn_vhost_*
     /tmp/sn_vhost_vpc  /tmp/sn_vhost_vpn
 
-then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
+then we can spin up a VNF `V` packaged as a VM (the image used here is [VyOS](http://vyos.net/)) that is configured as a firewall which blocks traffic on port 25001
 
     $ sudo qemu-system-x86_64 -enable-kvm -cpu host -m 1024M \
            -smp 2,threads=1,sockets=1 \
@@ -281,4 +281,27 @@ Attempt to ping from `C` to `N` once again
     --- 192.168.10.2 ping statistics ---
     3 packets transmitted, 3 received, 0% packet loss, time 2000ms
     rtt min/avg/max/mdev = 0.201/0.561/1.114/0.396 ms
+
+Now we will try `nmap` again (first setting up `tcpdump` on `C`), but recall that `V` blocks traffic on the port we were using
+
+    root@c1:~# nmap -p 25001 192.168.10.2
+
+    Starting Nmap 6.47 ( http://nmap.org ) at 2016-03-16 22:29 PDT
+    Nmap scan report for 192.168.10.2
+    Host is up (0.00060s latency).
+    PORT      STATE    SERVICE
+    25001/tcp filtered icl-twobase2
+    MAC Address: 02:00:00:00:00:03 (Unknown)
+
+    Nmap done: 1 IP address (1 host up) scanned in 13.54 seconds
+
+and note that `nmap` now reports 25001 as being `filtered` instead of `closed`.  We can also verify that the packets were blocked by examining `C`'s output
+
+    root@6e345089d2e2:/# tcpdump -i eth0
+    tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+    listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
+    05:29:21.627983 ARP, Request who-has 192.168.10.2 (Broadcast) tell 192.168.10.1, length 28
+    05:29:21.627992 ARP, Reply 192.168.10.2 is-at 02:00:00:00:00:03 (oui Unknown), length 28
+
+(alternately, we could have run `tcpdump vpni 0` in `bessctl`)
 
