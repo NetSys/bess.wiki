@@ -186,7 +186,7 @@ against that of the container
 
 
 ---
-![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/D.PNG)
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
 
 Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
@@ -194,7 +194,7 @@ Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
     localhost:10514 $ add port vhost_user vh_wan
     localhost:10514 $ add port vhost_user vh_lan
 
-![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/F.PNG)
+![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/G.PNG)
 
 and verify that the associated character devices to which we will hook up our VM have been created
 
@@ -218,8 +218,6 @@ then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
     qemu-system-x86_64: -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce: chardev "char0" went up
     qemu-system-x86_64: -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce: chardev "char1" went up
     Press ESC to enter the Grub menu...
-
-![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/G.PNG)
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/H.PNG)
 
