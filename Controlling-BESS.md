@@ -243,7 +243,7 @@ then we can spin up our VM (the image used here is [VyOS](http://vyos.net/))
            -netdev type=vhost-user,id=mynet1,chardev=char1,vhostforce \
            -device virtio-net-pci,netdev=mynet1,mac=52:54:00:02:d9:01 \
            -object memory-backend-file,id=mem,size=1024M,mem-path=/mnt/huge,share=on \
-           -numa node,memdev=mem -mem-prealloc -net user,host fwd=tcp::10022-:22 \
+           -numa node,memdev=mem -mem-prealloc -net user,hostfwd=tcp::10022-:22 \
            -net nic -nographic vm/vyos_fw.img
     Warning: path not on HugeTLBFS: /mnt/huge
     qemu-system-x86_64: -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce: chardev "char0" went up
