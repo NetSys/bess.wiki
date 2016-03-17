@@ -20,6 +20,10 @@ There are several categories of commands:
 * `monitor` --- output current information, repeated at a one second interval
 * `tcpdump` --- inspect packetized traffic passing through a given module's output gate (`ogate`)
 
+---
+
+## Connecting two endpoints
+
 Follow the instructions to launch one [network namespace](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS) `N` and one [docker container](https://github.com/NetSys/bess/wiki/Hook-up-a-container-to-BESS) `C`
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/A.PNG)
@@ -188,6 +192,8 @@ Noting that several of the packets seen in the latter are missing from the forme
 
 ---
 
+## Inserting a firewall in our chain/pipeline
+
 Next we will add a VNF packaged as a virtual machine.  To begin we will remove the connections between `C` and `N`
 
     localhost:10514 $ delete connection cpi ogate 0
@@ -219,6 +225,14 @@ and we can verify the disconnection
     | np/VPort |
     +----------+
 
+For good measure, let's try a ping from `N` to `C` just to convince ourselves
+
+    root@c1:~# ping -c 3 192.168.10.2
+    PING 192.168.10.2 (192.168.10.2) 56(84) bytes of data.
+
+    --- 192.168.10.2 ping statistics ---
+    3 packets transmitted, 0 received, 100% packet loss, time 2008ms
+
 
 Now, let's add a VM into our pipeline, by first adding two `vhost_user` ports
 
@@ -232,7 +246,7 @@ and verify that the associated character devices to which we will hook up our VM
     $ ls /tmp/sn_vhost_*
     /tmp/sn_vhost_vpc  /tmp/sn_vhost_vpn
 
-then we can spin up a VNF `V` packaged as a VM (the image used here is [VyOS](http://vyos.net/)) that is configured as a firewall which blocks traffic on port 25001
+then we can spin up `V` (the image used here is [VyOS](http://vyos.net/)) that is configured as a firewall which blocks traffic on port 25001
 
     $ sudo qemu-system-x86_64 -enable-kvm -cpu host -m 1024M \
            -smp 2,threads=1,sockets=1 \
