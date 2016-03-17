@@ -195,6 +195,31 @@ Next we will add a VNF packaged as a virtual machine.  To begin we will remove t
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
+and we can verify the disconnection
+
+    localhost:10514 $ show pipeline
+    +----------+
+    |   cpi    |
+    | PortInc  |
+    | cp/VPort |
+    +----------+
+    +----------+
+    |   cpo    |
+    | PortOut  |
+    | cp/VPort |
+    +----------+
+    +----------+
+    |   npi    |
+    | PortInc  |
+    | np/VPort |
+    +----------+
+    +----------+
+    |   npo    |
+    | PortOut  |
+    | np/VPort |
+    +----------+
+
+
 Now, let's add a VM into our pipeline, by first adding two `vhost_user` ports
 
     localhost:10514 $ add port vhost_user vpn
