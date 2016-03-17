@@ -110,7 +110,7 @@ Observe the `0:0` above each connection.  The first number is the "ogate" from t
 
 Send several ping packets from one namespace to the other, e.g., in namespace1
 
-    root@c1:~# ping -c 3 192.168.10.2
+    root@server:~# ping -c 3 192.168.10.2
     PING 192.168.10.2 (192.168.10.2) 56(84) bytes of data.
     64 bytes from 192.168.10.2: icmp_seq=1 ttl=64 time=0.138 ms
     64 bytes from 192.168.10.2: icmp_seq=2 ttl=64 time=0.056 ms
@@ -133,6 +133,55 @@ which verifies connectivity and then examine the pipeline again, noting the traf
     |  PortInc  |  0:5   |  PortOut  |
     | vp2/VPort | -----> | vp1/VPort |
     +-----------+        +-----------+
+
+We can also inspect packet contents in the CLI, which provides its own `tcpdump` command.
+
+    localhost:10514 $ tcpdump vp1_inc 0
+      Running: tcpdump -r /tmp/tmpQsq36c
+    reading from file /tmp/tmpQsq36c, link-type EN10MB (Ethernet)
+
+Note that where the interface would normally go, we substitute the name of the module and ogate.
+We will compare this output against `tcpdump`, run inside our second container
+
+    root@6a3369457960:/# tcpdump -i eth0
+    tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+    listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
+
+We now send packets from `nmap` from our namespace to our container
+
+    root@server:~# nmap -p 25001 192.168.10.2
+
+    Starting Nmap 6.47 ( http://nmap.org ) at 2016-03-16 18:43 PDT
+    Nmap scan report for 192.168.10.2
+    Host is up (0.000063s latency).
+    PORT      STATE  SERVICE
+    25001/tcp closed icl-twobase2
+    MAC Address: 02:00:00:00:00:03 (Unknown)
+
+    Nmap done: 1 IP address (1 host up) scanned in 13.53 seconds
+
+and compare the output of `tcpdump` on `bessctl`
+
+    18:43:28.151610 ARP, Request who-has 192.168.10.2 (Broadcast) tell 192.168.10.1, length 28
+    18:43:41.383528 IP 192.168.10.1.39702 > 192.168.10.2.25001: Flags [S], seq 4020553680, win 1024, options [mss 1460], length 0
+    18:43:41.483638 IP 192.168.10.1.39703 > 192.168.10.2.25001: Flags [S], seq 4020619217, win 1024, options [mss 1460], length 0
+    18:43:46.387135 ARP, Reply 192.168.10.1 is-at 02:00:00:00:00:02 (oui Unknown), length 28
+
+against that of the container
+
+    root@6a3369457960:/# tcpdump -i eth0
+    tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+    listening on eth0, link-type EN10MB (Ethernet), capture size 65535 bytes
+    01:43:28.151627 ARP, Request who-has 192.168.10.2 (Broadcast) tell 192.168.10.1, length 28
+    01:43:28.151635 ARP, Reply 192.168.10.2 is-at 02:00:00:00:00:03 (oui Unknown), length 28
+    01:43:41.383539 IP 192.168.10.1.39702 > 192.168.10.2.25001: Flags [S], seq 4020553680, win 1024, options [mss 1460], length 0
+    01:43:41.383565 IP 192.168.10.2.25001 > 192.168.10.1.39702: Flags [R.], seq 0, ack 4020553681, win 0, length 0
+    01:43:41.483726 IP 192.168.10.1.39703 > 192.168.10.2.25001: Flags [S], seq 4020619217, win 1024, options [mss 1460], length 0
+    01:43:41.483747 IP 192.168.10.2.25001 > 192.168.10.1.39703: Flags [R.], seq 0, ack 4020619218, win 0, length 0
+    01:43:46.387080 ARP, Request who-has 192.168.10.1 tell 192.168.10.2, length 28
+    01:43:46.387145 ARP, Reply 192.168.10.1 is-at 02:00:00:00:00:02 (oui Unknown), length 28
+
+---
 
 Now, let's add a VM into our pipeline, by adding two `vhost_user` ports
 
