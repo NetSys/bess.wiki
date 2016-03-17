@@ -1,6 +1,6 @@
 BESS provides several mechanisms to control its internal behavior
 * CLI
-* Scripting: [examples](https://github.com/NetSys/bess/tree/develop/bessctl/conf/samples)
+* [Scripting](https://github.com/NetSys/bess/wiki/Controlling-BESS#scripting): 
 * API: [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
 
 ## CLI
@@ -322,7 +322,7 @@ and note that `nmap` now reports 25001 as being `filtered` instead of `closed`. 
 
 ## Scripting
 
-`bessctl` can run a script in an extended python syntax that can call both `libbess-python` along with modules defined in BESS's c-language core code.  Instead of using `bessctl` in console mode, we will use its command line options to start our packet generator on server `c1`, show the pipeline and then monitor the generator's output.
+`bessctl` can run a script in an extended python syntax that can call both `libbess-python`, along with modules defined in BESS's c-language core code.  Instead of using `bessctl` in console mode, we will use its command line options to start our packet generator on server `c1`, show the pipeline and then monitor the generator's output.
 
     user@c1$ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=5000000000 -- show pipeline -- monitor port
     WARNING: No route found for IPv6 destination :: (no default route?)
@@ -386,3 +386,5 @@ Let's look at the core code for our packet generator
                           {'offset': 42, 'size': 2, 'min': 2000, 'max': 2000 + NUM_FLOWS - 1}]) \
     -> port_out
     port_inc -> Sink()
+
+Several [example](https://github.com/NetSys/bess/tree/develop/bessctl/conf/samples) BESS scripts come packaged with the source code 
