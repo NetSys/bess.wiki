@@ -344,3 +344,25 @@ and note that `nmap` now reports 25001 as being `filtered` instead of `closed`. 
     ------------------------------------------------------------------------------------------------
     Total                          0.0     0.000         0                4996.3     7.435         0
 
+Let's look at the core code for our packet generator
+
+    # create port and PortInc/PortOut/Source module instances
+    p = Port(driver='PMD', pci=pci_addr, size_inc_q=2048, size_out_q=2048)
+    port_out = PortOut(port=p)
+    port_inc = PortInc(port=p)
+    src = Source()
+
+    # add traffic classes to this cpu, attach to the module instances
+    bess.add_worker(cpu, cpu)
+    bess.add_tc('throttled%d' % cpu, wid=cpu, limit_bps=bps_per_nic);
+    bess.add_tc('open%d' % cpu, wid=cpu)
+    bess.attach_task(src.name, 0, tc='throttled%d' % cpu)
+    bess.attach_task(port_inc.name, 0, tc='open%d' % cpu)
+
+    # setup connections and module instances that don't need to be referenced elsewhere
+    src -> Rewrite(templates=[pkt_bytes]) \
+    -> RandomUpdate(vars=[{'offset': 14, 'size': 2, 'min': start_ovid, 'max': end_ovid}, \
+                          {'offset': 18, 'size': 2, 'min': start_ivid, 'max': end_ivid}, \
+                          {'offset': 42, 'size': 2, 'min': 2000, 'max': 2000 + NUM_FLOWS - 1}]) \
+    -> port_out
+    port_inc -> Sink()
