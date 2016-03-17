@@ -51,7 +51,7 @@ Then type `show port` to see both ports.
           dropped: 0
           bytes  : 0
 
-As discussed in REFERENCE NEEDED HERE, BESS will process each packet according to a pipeline specified as a directed graph connecting modules, where each module defines one logical processing step.  Consequently, we create two modules for each port, one for packets coming out of the port and into BESS and one for packets leaving BESS and coming into the port.
+As discussed in the [module documentation](https://github.com/NetSys/bess/blob/develop/docs/module_details.md), BESS will process each packet according to a pipeline specified as a directed graph connecting modules, where each module defines one logical processing step.  Consequently, we create two modules for each port, one for packets coming out of the port and into BESS and one for packets leaving BESS and coming into the port.
 
     localhost:10514 $ add module PortOut npo {"port":"np"}
     localhost:10514 $ add module PortInc npi {"port":"np"}
@@ -94,7 +94,7 @@ Verify the connections have been created in BESS
     |  np/VPort | -----> |  cp/VPort |
     +-----------+        +-----------+
   
-Observe the `0:0` above each connection.  The first number is the "ogate" from the module, here zero.  The second number is the number of packets that have travelled across this connection.  Looking at the modules again, we see that ogates have appeared on both `vp1_inc` and `vp2_inc` (as packets leave each to the next module---`vp2_out` and `vp1_out`, respectively---in their pipelines), while neither `vp2_out` nor `vp1_out` posses ogates (as both are the last module in their respective pipelines)
+Observe the `0:0` above each connection.  The first number is the "ogate" from the [module](https://github.com/NetSys/bess/blob/develop/docs/module_details.md), here zero.  The second number is the number of packets that have travelled across this connection.  Looking at the modules again, we see that ogates have appeared on both `npi` and `cpi` (as packets leave each to the next module---`cpo` and `npo`, respectively---in their pipelines), while neither `npo` nor `cpo` posses ogates (as both are the last module in their respective pipelines)
 
     localhost:10514 $ show module
       npi::PortInc (np/VPort)
@@ -190,8 +190,8 @@ Noting that several of the packets seen in the latter are missing from the forme
 
 Next we will add a VNF packaged as a virtual machine.  To begin we will remove the connections between `C` and `N`
 
-localhost:10514 $ delete connection vp1_inc ogate 0
-localhost:10514 $ delete connection vp2_inc ogate 0
+    localhost:10514 $ delete connection vp1_inc ogate 0
+    localhost:10514 $ delete connection vp2_inc ogate 0
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/C.PNG)
 
@@ -231,7 +231,6 @@ To each port, we attach `PortInc` and `PortOut` modules
 
     localhost:10514 $ add module PortOut vpno {"port":"vpn"}
     localhost:10514 $ add module PortInc vpni {"port":"vpn"}
-
     localhost:10514 $ add module PortOut vpco {"port":"vpc"}
     localhost:10514 $ add module PortInc vpci {"port":"vpc"}
 
