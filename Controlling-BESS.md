@@ -1,7 +1,7 @@
 BESS provides several mechanisms to control its internal behavior
 * CLI
-* Scripting
-* API [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
+* Scripting: [examples](https://github.com/NetSys/bess/tree/develop/bessctl/conf/samples)
+* API: [libbess-python](https://github.com/NetSys/bess/tree/develop/libbess-python), [bessctl](https://github.com/NetSys/bess/tree/develop/bessctl) serves as an example
 
 ## CLI
 To launch the BESS CLI
@@ -58,8 +58,7 @@ Then type `show port` to see both ports.
 As discussed in the [module documentation](https://github.com/NetSys/bess/blob/develop/docs/module_details.md), BESS will process each packet according to a pipeline specified as a directed graph connecting modules, where each module defines one logical processing step.  Consequently, we create two modules for each port, one for packets coming out of the port and into BESS and one for packets leaving BESS and coming into the port.
 
     localhost:10514 $ add module PortOut npo {"port":"np"}
-    localhost:10514 $ add module PortInc npi {"port":"np"}
-    
+    localhost:10514 $ add module PortInc npi {"port":"np"}  
     localhost:10514 $ add module PortOut cpo {"port":"cp"}
     localhost:10514 $ add module PortInc cpi {"port":"cp"}
 
