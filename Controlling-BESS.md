@@ -322,20 +322,25 @@ and note that `nmap` now reports 25001 as being `filtered` instead of `closed`. 
 
 ## Scripting
 
-    $ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=100000000
-    $ bessctl monitor port
+`bessctl` can run a script in an extended python syntax that can call both `libbess-python` along with modules defined in BESS's c-language core code.  Instead of using `bessctl` in console mode, we will use its command line options to start our packet generator on server `c1` and then monitor the generator's output.
+
+    user@c1$ bessctl run file ~/tutorial_scripts/pktgen.bess NUM_OVID=4,NUM_IVID=64,LIMIT_BPS=5000000000 -- monitor port
+    WARNING: No route found for IPv6 destination :: (no default route?)
+    Environment variable "PKT_SIZE" is not set. Using default value "60"
+    Environment variable "NUM_FLOWS" is not set. Using default value "100"
     Monitoring ports: pmd0, pmd1
 
-    11:04:43.891292       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
+    11:15:36.716742       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
     ------------------------------------------------------------------------------------------------
-    pmd0/PMD                       0.0     0.000         0                  50.0     0.074         0
-    pmd1/PMD                       0.0     0.000         0                  50.0     0.074         0
+    pmd0/PMD                       0.0     0.000         0                2499.5     3.720         0
+    pmd1/PMD                       0.0     0.000         0                2062.6     3.069    652448
     ------------------------------------------------------------------------------------------------
-    Total                          0.0     0.000         0                 100.0     0.149         0
+    Total                          0.0     0.000         0                4562.0     6.789    652448
 
-    11:04:44.893189       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
+    11:15:37.718434       INC     Mbps      Mpps   dropped          OUT     Mbps      Mpps   dropped
     ------------------------------------------------------------------------------------------------
-    pmd0/PMD                       0.0     0.000         0                  50.0     0.074         0
-    pmd1/PMD                       0.0     0.000         0                  50.0     0.074         0
+    pmd0/PMD                       0.0     0.000         0                2498.1     3.717         0
+    pmd1/PMD                       0.0     0.000         0                2498.2     3.718         0
     ------------------------------------------------------------------------------------------------
-    Total                          0.0     0.000         0                 100.0     0.149         0
+    Total                          0.0     0.000         0                4996.3     7.435         0
+
