@@ -1,3 +1,4 @@
+### Start Namespace
 In terminal A, start up a network namespace, exec a process, note its `pid`, and exec into `bash` to check the interfaces
 
     $ sudo ip netns add test_namespace
@@ -14,6 +15,7 @@ In terminal A, start up a network namespace, exec a process, note its `pid`, and
               RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
 
 
+### Add BESS Port
 In terminal B run the BESS control shell and add a new port
 
     $ bessctrl
