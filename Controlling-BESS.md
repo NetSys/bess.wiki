@@ -29,7 +29,7 @@ Follow the instructions to launch one [network namespace](https://github.com/Net
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/A.PNG)
 
- and create BESS ports for each (named `np` and `cp` respectively).  
+ and [create](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS#add-bess-port) BESS ports for each (named `np` and `cp` respectively).  
 
 ![](https://github.com/NetSys/bess/blob/develop/docs/images/controlling_BESS/B.PNG)
 
