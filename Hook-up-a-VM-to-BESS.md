@@ -1,10 +1,18 @@
-In terminal A, run the BESS control shell and add a new port
+First, run the BESS control shell and add a new PMD port:
+```
+$ bessctl
+localhost:10514 $ add port PMDPort p0 vdev='eth_vhost_0,iface=/tmp/vhost_user0'
+```
 
-    $ bessctrl
-    localhost:10514 $ add port vhost_user p0 
-
-This will create a BESS port which is exposed through `/tmp/sn_vhost_p0`
-
-In terminal B, launch the VM using `qemu`
-
-    $ sudo qemu-system-x86_64 -enable-kvm -cpu host -m 1024M -smp 2,threads=1,sockets=1 -chardev socket,id=char0,path=/tmp/sn_vhost_p0 -netdev type=vhost-user,id=mynet0,chardev=char0,vhostforce -device virtio-net-pci,netdev=mynet0,mac=52:54:00:02:d9:00 -object memory-backend-file,id=mem,size=1024M,mem-path=/mnt/huge,share=on -numa node,memdev=mem -mem-prealloc -net user,hostfwd=tcp::10022-:22 -net nic /path/to/image
+This will create a BESS port which is exposed through a domain socket `/tmp/vhost_user0`. Then launch the VM using `qemu`:
+```
+$ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 \
+  -object memory-backend-file,id=ram,size=4096M,mem-path=/dev/hugepages,share=on \
+  -numa node,memdev=ram -mem-prealloc \
+  -vnc 127.0.0.1:0 -k en-us \
+  -snapshot perf_vm.qcow2 \
+  -chardev socket,id=char0,path=/tmp/vhost_user0 \
+  -netdev type=vhost-user,id=vhu0,chardev=char0 \
+  -device virtio-net-pci,netdev=vhu0,id=net0,csum=off,gso=off,guest_tso4=off,guest_tso6=off,guest_ecn=off,mrg_rxbuf=off \
+  <path to disk image>
+```
