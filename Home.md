@@ -5,10 +5,6 @@ If you are new to BESS, we recommend you start here:
 1. [BESS Overview] (https://github.com/NetSys/bess/wiki/BESS-Overview)
 2. [Build and Install BESS] (https://github.com/NetSys/bess/wiki/Build-and-Install-BESS)
 3. Write a BESS Configuration Script
-4. Hook up a [VM](https://github.com/NetSys/bess/wiki/Hook-up-a-VM-to-BESS), [container](https://github.com/NetSys/bess/wiki/Hook-up-a-container-to-BESS), [namespace](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS), process, or [NIC](https://github.com/NetSys/bess/wiki/Hook-a-NIC-up-to-BESS) to BESS.
-5. Write your own module.
-
-
-
-* [Control behavior](https://github.com/NetSys/bess/wiki/Controlling-BESS)
-* [Writing modules](https://github.com/NetSys/bess/wiki/Writing-modules) 
+4. Hook up a [VM](https://github.com/NetSys/bess/wiki/Hook-up-a-VM-to-BESS), [container](https://github.com/NetSys/bess/wiki/Hook-up-a-container-to-BESS), [namespace](https://github.com/NetSys/bess/wiki/Hook-up-a-network-namespace-to-BESS), process, or [NIC](https://github.com/NetSys/bess/wiki/Hook-a-NIC-up-to-BESS)
+5. Write your own module
+6. The BESS Scheduler
