@@ -17,5 +17,5 @@ BESS conveniently comes with all of its dependencies bundled in an ansible scrip
     sudo apt-add-repository -y ppa:ansible/ansible
     sudo apt-get update
     sudo apt-get install -y ansible
-    ansible-playbook --ask-become-pass provision.yml
+    ansible-playbook --ask-become-pass ansible-playbook.yml
     sudo reboot
