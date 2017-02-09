@@ -48,8 +48,8 @@ You will now enter a command line interface. You should see an error saying that
 
 You should now see a command prompt that says `localhost:1504`. This means that you have successfully started a bessd instance (which is currently forwarding no packets) and that your bessctl instance is communicating with bessd over a local socket. To make your bessd instance forward some packets, try running a sample script!
 
-   > run samples/acl
-   > monitor pipeline
+    > run samples/acl
+    > monitor pipeline
 
 `run samples/wildcardmatch` starts up a sample configuration of modules. bessd is not connected to any network interface cards or VMs so it creates its own packets to forward using a Source module; it then forwards them through an ACL module which filters out half of the packets (those that match a blacklisted term). `monitor pipeline` is a quick way to see how packets are flowing in your bessd configuration -- you can always type monitor pipeline to see all of the modules and ports in the system and how many packets per second are flowing through them.
 
