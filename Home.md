@@ -3,6 +3,7 @@ Welcome to the BESS wiki! BESS stands for the Berkeley Extensible Software Switc
 If you are new to BESS, we recommend you start here:
 
 1. [BESS Overview] (https://github.com/NetSys/bess/wiki/BESS-Overview)
+2. [Build and Install BESS] (https://github.com/NetSys/bess/wiki/Build-and-Install-BESS)
 
 OLD: 
 * [Quick Start](https://github.com/NetSys/bess/blob/develop/README.md)
