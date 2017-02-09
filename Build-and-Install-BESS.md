@@ -1,6 +1,6 @@
 # Welcome!
 
-This page provides the step-by-step guide to install and get started with BESS! If you have any questions, feel free to email [the BESS development team.](mailto:bess@nefeli.io). We recommend you read the [BESS Overview](https://github.com/NetSys/bess/wiki/BESS-Overview) first to get a lay of the land before getting started.
+This page provides the step-by-step guide to install and get started with BESS! If you have any questions, feel free to email [the BESS development team](mailto:bess@nefeli.io). We recommend you read the [BESS Overview](https://github.com/NetSys/bess/wiki/BESS-Overview) first to get a lay of the land before getting started.
 
 # Host Configuration 
 
