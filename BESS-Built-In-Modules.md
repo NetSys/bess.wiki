@@ -144,7 +144,11 @@
 
 <a name="bess.pb.BPFCommandClearArg"/>
 ### BPFCommandClearArg
-
+The BPF module has a command `clear()` that takes no parameters.
+Example in bessctl:
+    filter::BPF("src port 80")
+    filter.clear()
+This command removes all filters from the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -206,17 +210,24 @@
 
 <a name="bess.pb.ExactMatchCommandAddArg"/>
 ### ExactMatchCommandAddArg
-
+The ExactMatch module has a command `add(...)` that takes two parameters.
+The ExactMatch initializer specifies what fields in a packet to inspect; add() specifies
+which values to check for over these fields.
+Add() inserts a new rule into the ExactMatch module such that traffic matching i
+that bytestring will be forwarded
+out a specified gate.
+Example use: add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gate | [uint64](#uint64) | optional |  |
-| fields | [bytes](#bytes) | repeated |  |
+| gate | [uint64](#uint64) | optional | The gate to forward out packets that mach this rule. |
+| fields | [bytes](#bytes) | repeated | The exact match values to check for |
 
 
 <a name="bess.pb.ExactMatchCommandClearArg"/>
 ### ExactMatchCommandClearArg
-
+The ExactMatch module has a commend `clear()` which takes no parameters.
+This command removes all rules from the ExactMatch module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -224,11 +235,12 @@
 
 <a name="bess.pb.ExactMatchCommandDeleteArg"/>
 ### ExactMatchCommandDeleteArg
-
+The ExactMatch module has a command `delete(...)` which deletes an existing rule.
+Example use: delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [bytes](#bytes) | repeated |  |
+| fields | [bytes](#bytes) | repeated | The field values for the rule to be deleted. |
 
 
 <a name="bess.pb.ExactMatchCommandSetDefaultGateArg"/>
