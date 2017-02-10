@@ -2,7 +2,7 @@ BESS is a software switch designed to be extensible and high performance. BESS i
 
 To get started with BESS, you should know about four key components of BESS:
 
-![Illustration of four core components of BESS and how they fit together.](https://raw.githubusercontent.com/wiki/NetSys/bess/img/bess_arch.jpeg)
+![Illustration of four core components of BESS and how they fit together.](https://github.com/NetSys/bess/wiki/img/bess_arch.jpeg)
 
 * __bessd__: the "BESS daemon" is the core software switch. The daemon itself carries packets between ports and modules.
 * __ports__: ports are places that packets may enter or exit bessd. A port can connect to a network interface, to a virtual machine, to a containerized app, or a normal process running in user space.
