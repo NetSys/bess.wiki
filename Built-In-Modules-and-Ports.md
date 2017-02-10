@@ -8,93 +8,93 @@ and any functions that may be called on them. The communication between bessctl 
 
 ## Table of Contents
 * [module_msg.proto](#module_msg.proto)
- * [ACLArg](#bess.pb.ACLArg)
- * [ACLArg.Rule](#bess.pb.ACLArg.Rule)
- * [BPFArg](#bess.pb.BPFArg)
- * [BPFArg.Filter](#bess.pb.BPFArg.Filter)
- * [BPFCommandClearArg](#bess.pb.BPFCommandClearArg)
- * [BufferArg](#bess.pb.BufferArg)
- * [BypassArg](#bess.pb.BypassArg)
- * [DumpArg](#bess.pb.DumpArg)
- * [EtherEncapArg](#bess.pb.EtherEncapArg)
- * [ExactMatchArg](#bess.pb.ExactMatchArg)
- * [ExactMatchArg.Field](#bess.pb.ExactMatchArg.Field)
- * [ExactMatchCommandAddArg](#bess.pb.ExactMatchCommandAddArg)
- * [ExactMatchCommandClearArg](#bess.pb.ExactMatchCommandClearArg)
- * [ExactMatchCommandDeleteArg](#bess.pb.ExactMatchCommandDeleteArg)
- * [ExactMatchCommandSetDefaultGateArg](#bess.pb.ExactMatchCommandSetDefaultGateArg)
- * [FlowGenArg](#bess.pb.FlowGenArg)
- * [GenericDecapArg](#bess.pb.GenericDecapArg)
- * [GenericEncapArg](#bess.pb.GenericEncapArg)
- * [GenericEncapArg.Field](#bess.pb.GenericEncapArg.Field)
- * [HashLBArg](#bess.pb.HashLBArg)
- * [HashLBCommandSetGatesArg](#bess.pb.HashLBCommandSetGatesArg)
- * [HashLBCommandSetModeArg](#bess.pb.HashLBCommandSetModeArg)
- * [IPEncapArg](#bess.pb.IPEncapArg)
- * [IPLookupArg](#bess.pb.IPLookupArg)
- * [IPLookupCommandAddArg](#bess.pb.IPLookupCommandAddArg)
- * [IPLookupCommandClearArg](#bess.pb.IPLookupCommandClearArg)
- * [L2ForwardArg](#bess.pb.L2ForwardArg)
- * [L2ForwardCommandAddArg](#bess.pb.L2ForwardCommandAddArg)
- * [L2ForwardCommandAddArg.Entry](#bess.pb.L2ForwardCommandAddArg.Entry)
- * [L2ForwardCommandDeleteArg](#bess.pb.L2ForwardCommandDeleteArg)
- * [L2ForwardCommandLookupArg](#bess.pb.L2ForwardCommandLookupArg)
- * [L2ForwardCommandLookupResponse](#bess.pb.L2ForwardCommandLookupResponse)
- * [L2ForwardCommandPopulateArg](#bess.pb.L2ForwardCommandPopulateArg)
- * [L2ForwardCommandSetDefaultGateArg](#bess.pb.L2ForwardCommandSetDefaultGateArg)
- * [MACSwapArg](#bess.pb.MACSwapArg)
- * [MeasureArg](#bess.pb.MeasureArg)
- * [MeasureCommandGetSummaryArg](#bess.pb.MeasureCommandGetSummaryArg)
- * [MeasureCommandGetSummaryResponse](#bess.pb.MeasureCommandGetSummaryResponse)
- * [MergeArg](#bess.pb.MergeArg)
- * [MetadataTestArg](#bess.pb.MetadataTestArg)
- * [MetadataTestArg.ReadEntry](#bess.pb.MetadataTestArg.ReadEntry)
- * [MetadataTestArg.UpdateEntry](#bess.pb.MetadataTestArg.UpdateEntry)
- * [MetadataTestArg.WriteEntry](#bess.pb.MetadataTestArg.WriteEntry)
- * [NATArg](#bess.pb.NATArg)
- * [NATArg.Rule](#bess.pb.NATArg.Rule)
- * [NoOpArg](#bess.pb.NoOpArg)
- * [PortIncArg](#bess.pb.PortIncArg)
- * [PortIncCommandSetBurstArg](#bess.pb.PortIncCommandSetBurstArg)
- * [PortOutArg](#bess.pb.PortOutArg)
- * [QueueArg](#bess.pb.QueueArg)
- * [QueueCommandSetBurstArg](#bess.pb.QueueCommandSetBurstArg)
- * [QueueCommandSetSizeArg](#bess.pb.QueueCommandSetSizeArg)
- * [QueueIncArg](#bess.pb.QueueIncArg)
- * [QueueIncCommandSetBurstArg](#bess.pb.QueueIncCommandSetBurstArg)
- * [QueueOutArg](#bess.pb.QueueOutArg)
- * [RandomUpdateArg](#bess.pb.RandomUpdateArg)
- * [RandomUpdateArg.Field](#bess.pb.RandomUpdateArg.Field)
- * [RandomUpdateCommandClearArg](#bess.pb.RandomUpdateCommandClearArg)
- * [RewriteArg](#bess.pb.RewriteArg)
- * [RewriteCommandClearArg](#bess.pb.RewriteCommandClearArg)
- * [RoundRobinArg](#bess.pb.RoundRobinArg)
- * [RoundRobinCommandSetGatesArg](#bess.pb.RoundRobinCommandSetGatesArg)
- * [RoundRobinCommandSetModeArg](#bess.pb.RoundRobinCommandSetModeArg)
- * [SetMetadataArg](#bess.pb.SetMetadataArg)
- * [SetMetadataArg.Attribute](#bess.pb.SetMetadataArg.Attribute)
- * [SinkArg](#bess.pb.SinkArg)
- * [SourceArg](#bess.pb.SourceArg)
- * [SourceCommandSetBurstArg](#bess.pb.SourceCommandSetBurstArg)
- * [SourceCommandSetPktSizeArg](#bess.pb.SourceCommandSetPktSizeArg)
- * [SplitArg](#bess.pb.SplitArg)
- * [TimestampArg](#bess.pb.TimestampArg)
- * [UpdateArg](#bess.pb.UpdateArg)
- * [UpdateArg.Field](#bess.pb.UpdateArg.Field)
- * [UpdateCommandClearArg](#bess.pb.UpdateCommandClearArg)
- * [UrlFilterArg](#bess.pb.UrlFilterArg)
- * [UrlFilterArg.Url](#bess.pb.UrlFilterArg.Url)
- * [VLANPopArg](#bess.pb.VLANPopArg)
- * [VLANPushArg](#bess.pb.VLANPushArg)
- * [VLANSplitArg](#bess.pb.VLANSplitArg)
- * [VXLANDecapArg](#bess.pb.VXLANDecapArg)
- * [VXLANEncapArg](#bess.pb.VXLANEncapArg)
- * [WildcardMatchArg](#bess.pb.WildcardMatchArg)
- * [WildcardMatchArg.Field](#bess.pb.WildcardMatchArg.Field)
- * [WildcardMatchCommandAddArg](#bess.pb.WildcardMatchCommandAddArg)
- * [WildcardMatchCommandClearArg](#bess.pb.WildcardMatchCommandClearArg)
- * [WildcardMatchCommandDeleteArg](#bess.pb.WildcardMatchCommandDeleteArg)
- * [WildcardMatchCommandSetDefaultGateArg](#bess.pb.WildcardMatchCommandSetDefaultGateArg)
+ * [ACL()](#bess.pb.ACL())
+ * [ACL().Rule](#bess.pb.ACL().Rule)
+ * [BPF()](#bess.pb.BPF())
+ * [BPF().Filter](#bess.pb.BPF().Filter)
+ * [BPF.Clear()](#bess.pb.BPF.Clear())
+ * [Buffer()](#bess.pb.Buffer())
+ * [Bypass()](#bess.pb.Bypass())
+ * [Dump()](#bess.pb.Dump())
+ * [EtherEncap()](#bess.pb.EtherEncap())
+ * [ExactMatch()](#bess.pb.ExactMatch())
+ * [ExactMatch().Field](#bess.pb.ExactMatch().Field)
+ * [ExactMatch.Add()](#bess.pb.ExactMatch.Add())
+ * [ExactMatch.Clear()](#bess.pb.ExactMatch.Clear())
+ * [ExactMatch.Delete()](#bess.pb.ExactMatch.Delete())
+ * [ExactMatch.SetDefaultGate()](#bess.pb.ExactMatch.SetDefaultGate())
+ * [FlowGen()](#bess.pb.FlowGen())
+ * [GenericDecap()](#bess.pb.GenericDecap())
+ * [GenericEncap()](#bess.pb.GenericEncap())
+ * [GenericEncap().Field](#bess.pb.GenericEncap().Field)
+ * [HashLB()](#bess.pb.HashLB())
+ * [HashLB.SetGates()](#bess.pb.HashLB.SetGates())
+ * [HashLB.SetMode()](#bess.pb.HashLB.SetMode())
+ * [IPEncap()](#bess.pb.IPEncap())
+ * [IPLookup()](#bess.pb.IPLookup())
+ * [IPLookup.Add()](#bess.pb.IPLookup.Add())
+ * [IPLookup.Clear()](#bess.pb.IPLookup.Clear())
+ * [L2Forward()](#bess.pb.L2Forward())
+ * [L2Forward.Add()](#bess.pb.L2Forward.Add())
+ * [L2Forward.Add().Entry](#bess.pb.L2Forward.Add().Entry)
+ * [L2Forward.Delete()](#bess.pb.L2Forward.Delete())
+ * [L2Forward.Lookup()](#bess.pb.L2Forward.Lookup())
+ * [L2Forward.LookupResponse](#bess.pb.L2Forward.LookupResponse)
+ * [L2Forward.Populate()](#bess.pb.L2Forward.Populate())
+ * [L2Forward.SetDefaultGate()](#bess.pb.L2Forward.SetDefaultGate())
+ * [MACSwap()](#bess.pb.MACSwap())
+ * [Measure()](#bess.pb.Measure())
+ * [Measure.GetSummary()](#bess.pb.Measure.GetSummary())
+ * [Measure.GetSummaryResponse](#bess.pb.Measure.GetSummaryResponse)
+ * [Merge()](#bess.pb.Merge())
+ * [MetadataTest()](#bess.pb.MetadataTest())
+ * [MetadataTest().ReadEntry](#bess.pb.MetadataTest().ReadEntry)
+ * [MetadataTest().UpdateEntry](#bess.pb.MetadataTest().UpdateEntry)
+ * [MetadataTest().WriteEntry](#bess.pb.MetadataTest().WriteEntry)
+ * [NAT()](#bess.pb.NAT())
+ * [NAT().Rule](#bess.pb.NAT().Rule)
+ * [NoOp()](#bess.pb.NoOp())
+ * [PortInc()](#bess.pb.PortInc())
+ * [PortInc.SetBurst()](#bess.pb.PortInc.SetBurst())
+ * [PortOut()](#bess.pb.PortOut())
+ * [Queue()](#bess.pb.Queue())
+ * [Queue.SetBurst()](#bess.pb.Queue.SetBurst())
+ * [Queue.SetSize()](#bess.pb.Queue.SetSize())
+ * [QueueInc()](#bess.pb.QueueInc())
+ * [QueueInc.SetBurst()](#bess.pb.QueueInc.SetBurst())
+ * [QueueOut()](#bess.pb.QueueOut())
+ * [RandomUpdate()](#bess.pb.RandomUpdate())
+ * [RandomUpdate().Field](#bess.pb.RandomUpdate().Field)
+ * [RandomUpdate.Clear()](#bess.pb.RandomUpdate.Clear())
+ * [Rewrite()](#bess.pb.Rewrite())
+ * [Rewrite.Clear()](#bess.pb.Rewrite.Clear())
+ * [RoundRobin()](#bess.pb.RoundRobin())
+ * [RoundRobin.SetGates()](#bess.pb.RoundRobin.SetGates())
+ * [RoundRobin.SetMode()](#bess.pb.RoundRobin.SetMode())
+ * [SetMetadata()](#bess.pb.SetMetadata())
+ * [SetMetadata().Attribute](#bess.pb.SetMetadata().Attribute)
+ * [Sink()](#bess.pb.Sink())
+ * [Source()](#bess.pb.Source())
+ * [Source.SetBurst()](#bess.pb.Source.SetBurst())
+ * [Source.SetPktSize()](#bess.pb.Source.SetPktSize())
+ * [Split()](#bess.pb.Split())
+ * [Timestamp()](#bess.pb.Timestamp())
+ * [Update()](#bess.pb.Update())
+ * [Update().Field](#bess.pb.Update().Field)
+ * [Update.Clear()](#bess.pb.Update.Clear())
+ * [UrlFilter()](#bess.pb.UrlFilter())
+ * [UrlFilter().Url](#bess.pb.UrlFilter().Url)
+ * [VLANPop()](#bess.pb.VLANPop())
+ * [VLANPush()](#bess.pb.VLANPush())
+ * [VLANSplit()](#bess.pb.VLANSplit())
+ * [VXLANDecap()](#bess.pb.VXLANDecap())
+ * [VXLANEncap()](#bess.pb.VXLANEncap())
+ * [WildcardMatch()](#bess.pb.WildcardMatch())
+ * [WildcardMatch().Field](#bess.pb.WildcardMatch().Field)
+ * [WildcardMatch.Add()](#bess.pb.WildcardMatch.Add())
+ * [WildcardMatch.Clear()](#bess.pb.WildcardMatch.Clear())
+ * [WildcardMatch.Delete()](#bess.pb.WildcardMatch.Delete())
+ * [WildcardMatch.SetDefaultGate()](#bess.pb.WildcardMatch.SetDefaultGate())
 * [Scalar Value Types](#scalar-value-types)
 
 <a name="module_msg.proto"/>
@@ -104,17 +104,17 @@ and any functions that may be called on them. The communication between bessctl 
 
 
 
-<a name="bess.pb.ACLArg"/>
-### ACLArg
+<a name="bess.pb.ACL()"/>
+### ACL()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| rules | [ACLArg.Rule](#bess.pb.ACLArg.Rule) | repeated |  |
+| rules | [ACL().Rule](#bess.pb.ACL().Rule) | repeated |  |
 
 
-<a name="bess.pb.ACLArg.Rule"/>
-### ACLArg.Rule
+<a name="bess.pb.ACL().Rule"/>
+### ACL().Rule
 
 
 | Field | Type | Label | Description |
@@ -127,17 +127,17 @@ and any functions that may be called on them. The communication between bessctl 
 | drop | [bool](#bool) | optional |  |
 
 
-<a name="bess.pb.BPFArg"/>
-### BPFArg
+<a name="bess.pb.BPF()"/>
+### BPF()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| filters | [BPFArg.Filter](#bess.pb.BPFArg.Filter) | repeated |  |
+| filters | [BPF().Filter](#bess.pb.BPF().Filter) | repeated |  |
 
 
-<a name="bess.pb.BPFArg.Filter"/>
-### BPFArg.Filter
+<a name="bess.pb.BPF().Filter"/>
+### BPF().Filter
 
 
 | Field | Type | Label | Description |
@@ -147,8 +147,8 @@ and any functions that may be called on them. The communication between bessctl 
 | gate | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.BPFCommandClearArg"/>
-### BPFCommandClearArg
+<a name="bess.pb.BPF.Clear()"/>
+### BPF.Clear()
 The BPF module has a command `clear()` that takes no parameters.
 Example in bessctl:
     filter::BPF("src port 80")
@@ -159,24 +159,24 @@ This command removes all filters from the module.
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.BufferArg"/>
-### BufferArg
+<a name="bess.pb.Buffer()"/>
+### Buffer()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.BypassArg"/>
-### BypassArg
+<a name="bess.pb.Bypass()"/>
+### Bypass()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.DumpArg"/>
-### DumpArg
+<a name="bess.pb.Dump()"/>
+### Dump()
 
 
 | Field | Type | Label | Description |
@@ -184,25 +184,25 @@ This command removes all filters from the module.
 | interval | [double](#double) | optional |  |
 
 
-<a name="bess.pb.EtherEncapArg"/>
-### EtherEncapArg
+<a name="bess.pb.EtherEncap()"/>
+### EtherEncap()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.ExactMatchArg"/>
-### ExactMatchArg
+<a name="bess.pb.ExactMatch()"/>
+### ExactMatch()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [ExactMatchArg.Field](#bess.pb.ExactMatchArg.Field) | repeated |  |
+| fields | [ExactMatch().Field](#bess.pb.ExactMatch().Field) | repeated |  |
 
 
-<a name="bess.pb.ExactMatchArg.Field"/>
-### ExactMatchArg.Field
+<a name="bess.pb.ExactMatch().Field"/>
+### ExactMatch().Field
 
 
 | Field | Type | Label | Description |
@@ -213,8 +213,8 @@ This command removes all filters from the module.
 | offset | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.ExactMatchCommandAddArg"/>
-### ExactMatchCommandAddArg
+<a name="bess.pb.ExactMatch.Add()"/>
+### ExactMatch.Add()
 The ExactMatch module has a command `add(...)` that takes two parameters.
 The ExactMatch initializer specifies what fields in a packet to inspect; add() specifies
 which values to check for over these fields.
@@ -229,8 +229,8 @@ Example use: `add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)`
 | fields | [bytes](#bytes) | repeated | The exact match values to check for |
 
 
-<a name="bess.pb.ExactMatchCommandClearArg"/>
-### ExactMatchCommandClearArg
+<a name="bess.pb.ExactMatch.Clear()"/>
+### ExactMatch.Clear()
 The ExactMatch module has a command `clear()` which takes no parameters.
 This command removes all rules from the ExactMatch module.
 
@@ -238,8 +238,8 @@ This command removes all rules from the ExactMatch module.
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.ExactMatchCommandDeleteArg"/>
-### ExactMatchCommandDeleteArg
+<a name="bess.pb.ExactMatch.Delete()"/>
+### ExactMatch.Delete()
 The ExactMatch module has a command `delete(...)` which deletes an existing rule.
 Example use: `delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])`
 
@@ -248,8 +248,8 @@ Example use: `delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])`
 | fields | [bytes](#bytes) | repeated | The field values for the rule to be deleted. |
 
 
-<a name="bess.pb.ExactMatchCommandSetDefaultGateArg"/>
-### ExactMatchCommandSetDefaultGateArg
+<a name="bess.pb.ExactMatch.SetDefaultGate()"/>
+### ExactMatch.SetDefaultGate()
 The ExactMatch module has a command `setDefaultGate(...)` which takes one parameter.
 This command routes all traffic which does _not_ match a rule to a specified gate.
 Example use in bessctl: `setDefaultGate(gate=2)`
@@ -259,8 +259,8 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 | gate | [uint64](#uint64) | optional | The gate number to send the default traffic out. |
 
 
-<a name="bess.pb.FlowGenArg"/>
-### FlowGenArg
+<a name="bess.pb.FlowGen()"/>
+### FlowGen()
 
 
 | Field | Type | Label | Description |
@@ -278,8 +278,8 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 | port_dst_range | [uint32](#uint32) | optional |  |
 
 
-<a name="bess.pb.GenericDecapArg"/>
-### GenericDecapArg
+<a name="bess.pb.GenericDecap()"/>
+### GenericDecap()
 
 
 | Field | Type | Label | Description |
@@ -287,17 +287,17 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 | bytes | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.GenericEncapArg"/>
-### GenericEncapArg
+<a name="bess.pb.GenericEncap()"/>
+### GenericEncap()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [GenericEncapArg.Field](#bess.pb.GenericEncapArg.Field) | repeated |  |
+| fields | [GenericEncap().Field](#bess.pb.GenericEncap().Field) | repeated |  |
 
 
-<a name="bess.pb.GenericEncapArg.Field"/>
-### GenericEncapArg.Field
+<a name="bess.pb.GenericEncap().Field"/>
+### GenericEncap().Field
 
 
 | Field | Type | Label | Description |
@@ -307,8 +307,8 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 | value | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.HashLBArg"/>
-### HashLBArg
+<a name="bess.pb.HashLB()"/>
+### HashLB()
 
 
 | Field | Type | Label | Description |
@@ -317,8 +317,8 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 | mode | [string](#string) | optional |  |
 
 
-<a name="bess.pb.HashLBCommandSetGatesArg"/>
-### HashLBCommandSetGatesArg
+<a name="bess.pb.HashLB.SetGates()"/>
+### HashLB.SetGates()
 The HashLB module has a command `setGates(...)` which takes one parameter.
 This function takes in a list of gate numbers to send hashed traffic out over.
 Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
@@ -328,8 +328,8 @@ Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
 | gates | [int64](#int64) | repeated | A list of gate numbers to load balance traffic over |
 
 
-<a name="bess.pb.HashLBCommandSetModeArg"/>
-### HashLBCommandSetModeArg
+<a name="bess.pb.HashLB.SetMode()"/>
+### HashLB.SetMode()
 The HashLB module has a command `setMode(...)` which takes one parameter.
 The mode specifies whether the load balancer will hash over the src/dest ethernet header (l2),
 over the src/dest IP addresses (l3), or over the flow 5-tuple (l4).
@@ -340,24 +340,24 @@ Example use in bessctl: `lb.setMode('l2')`
 | mode | [string](#string) | optional | What fields to hash over, l1, l2, or l3 are only valid values. |
 
 
-<a name="bess.pb.IPEncapArg"/>
-### IPEncapArg
+<a name="bess.pb.IPEncap()"/>
+### IPEncap()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.IPLookupArg"/>
-### IPLookupArg
+<a name="bess.pb.IPLookup()"/>
+### IPLookup()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.IPLookupCommandAddArg"/>
-### IPLookupCommandAddArg
+<a name="bess.pb.IPLookup.Add()"/>
+### IPLookup.Add()
 
 
 | Field | Type | Label | Description |
@@ -367,16 +367,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | gate | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.IPLookupCommandClearArg"/>
-### IPLookupCommandClearArg
+<a name="bess.pb.IPLookup.Clear()"/>
+### IPLookup.Clear()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.L2ForwardArg"/>
-### L2ForwardArg
+<a name="bess.pb.L2Forward()"/>
+### L2Forward()
 
 
 | Field | Type | Label | Description |
@@ -385,17 +385,17 @@ Example use in bessctl: `lb.setMode('l2')`
 | bucket | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.L2ForwardCommandAddArg"/>
-### L2ForwardCommandAddArg
+<a name="bess.pb.L2Forward.Add()"/>
+### L2Forward.Add()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| entries | [L2ForwardCommandAddArg.Entry](#bess.pb.L2ForwardCommandAddArg.Entry) | repeated |  |
+| entries | [L2Forward.Add().Entry](#bess.pb.L2Forward.Add().Entry) | repeated |  |
 
 
-<a name="bess.pb.L2ForwardCommandAddArg.Entry"/>
-### L2ForwardCommandAddArg.Entry
+<a name="bess.pb.L2Forward.Add().Entry"/>
+### L2Forward.Add().Entry
 
 
 | Field | Type | Label | Description |
@@ -404,8 +404,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | gate | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.L2ForwardCommandDeleteArg"/>
-### L2ForwardCommandDeleteArg
+<a name="bess.pb.L2Forward.Delete()"/>
+### L2Forward.Delete()
 
 
 | Field | Type | Label | Description |
@@ -413,8 +413,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | addrs | [string](#string) | repeated |  |
 
 
-<a name="bess.pb.L2ForwardCommandLookupArg"/>
-### L2ForwardCommandLookupArg
+<a name="bess.pb.L2Forward.Lookup()"/>
+### L2Forward.Lookup()
 
 
 | Field | Type | Label | Description |
@@ -422,8 +422,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | addrs | [string](#string) | repeated |  |
 
 
-<a name="bess.pb.L2ForwardCommandLookupResponse"/>
-### L2ForwardCommandLookupResponse
+<a name="bess.pb.L2Forward.LookupResponse"/>
+### L2Forward.LookupResponse
 
 
 | Field | Type | Label | Description |
@@ -431,8 +431,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | gates | [uint64](#uint64) | repeated |  |
 
 
-<a name="bess.pb.L2ForwardCommandPopulateArg"/>
-### L2ForwardCommandPopulateArg
+<a name="bess.pb.L2Forward.Populate()"/>
+### L2Forward.Populate()
 
 
 | Field | Type | Label | Description |
@@ -442,8 +442,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | gate_count | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.L2ForwardCommandSetDefaultGateArg"/>
-### L2ForwardCommandSetDefaultGateArg
+<a name="bess.pb.L2Forward.SetDefaultGate()"/>
+### L2Forward.SetDefaultGate()
 
 
 | Field | Type | Label | Description |
@@ -451,16 +451,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | gate | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.MACSwapArg"/>
-### MACSwapArg
+<a name="bess.pb.MACSwap()"/>
+### MACSwap()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.MeasureArg"/>
-### MeasureArg
+<a name="bess.pb.Measure()"/>
+### Measure()
 
 
 | Field | Type | Label | Description |
@@ -468,16 +468,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | warmup | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.MeasureCommandGetSummaryArg"/>
-### MeasureCommandGetSummaryArg
+<a name="bess.pb.Measure.GetSummary()"/>
+### Measure.GetSummary()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.MeasureCommandGetSummaryResponse"/>
-### MeasureCommandGetSummaryResponse
+<a name="bess.pb.Measure.GetSummaryResponse"/>
+### Measure.GetSummaryResponse
 
 
 | Field | Type | Label | Description |
@@ -493,37 +493,27 @@ Example use in bessctl: `lb.setMode('l2')`
 | latency_99_ns | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.MergeArg"/>
-### MergeArg
+<a name="bess.pb.Merge()"/>
+### Merge()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.MetadataTestArg"/>
-### MetadataTestArg
+<a name="bess.pb.MetadataTest()"/>
+### MetadataTest()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| read | [MetadataTestArg.ReadEntry](#bess.pb.MetadataTestArg.ReadEntry) | repeated |  |
-| write | [MetadataTestArg.WriteEntry](#bess.pb.MetadataTestArg.WriteEntry) | repeated |  |
-| update | [MetadataTestArg.UpdateEntry](#bess.pb.MetadataTestArg.UpdateEntry) | repeated |  |
+| read | [MetadataTest().ReadEntry](#bess.pb.MetadataTest().ReadEntry) | repeated |  |
+| write | [MetadataTest().WriteEntry](#bess.pb.MetadataTest().WriteEntry) | repeated |  |
+| update | [MetadataTest().UpdateEntry](#bess.pb.MetadataTest().UpdateEntry) | repeated |  |
 
 
-<a name="bess.pb.MetadataTestArg.ReadEntry"/>
-### MetadataTestArg.ReadEntry
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| key | [string](#string) | optional |  |
-| value | [int64](#int64) | optional |  |
-
-
-<a name="bess.pb.MetadataTestArg.UpdateEntry"/>
-### MetadataTestArg.UpdateEntry
+<a name="bess.pb.MetadataTest().ReadEntry"/>
+### MetadataTest().ReadEntry
 
 
 | Field | Type | Label | Description |
@@ -532,8 +522,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | value | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.MetadataTestArg.WriteEntry"/>
-### MetadataTestArg.WriteEntry
+<a name="bess.pb.MetadataTest().UpdateEntry"/>
+### MetadataTest().UpdateEntry
 
 
 | Field | Type | Label | Description |
@@ -542,17 +532,27 @@ Example use in bessctl: `lb.setMode('l2')`
 | value | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.NATArg"/>
-### NATArg
+<a name="bess.pb.MetadataTest().WriteEntry"/>
+### MetadataTest().WriteEntry
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| rules | [NATArg.Rule](#bess.pb.NATArg.Rule) | repeated |  |
+| key | [string](#string) | optional |  |
+| value | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.NATArg.Rule"/>
-### NATArg.Rule
+<a name="bess.pb.NAT()"/>
+### NAT()
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| rules | [NAT().Rule](#bess.pb.NAT().Rule) | repeated |  |
+
+
+<a name="bess.pb.NAT().Rule"/>
+### NAT().Rule
 
 
 | Field | Type | Label | Description |
@@ -561,16 +561,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | external_addr_block | [string](#string) | optional |  |
 
 
-<a name="bess.pb.NoOpArg"/>
-### NoOpArg
+<a name="bess.pb.NoOp()"/>
+### NoOp()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.PortIncArg"/>
-### PortIncArg
+<a name="bess.pb.PortInc()"/>
+### PortInc()
 
 
 | Field | Type | Label | Description |
@@ -580,8 +580,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | prefetch | [bool](#bool) | optional |  |
 
 
-<a name="bess.pb.PortIncCommandSetBurstArg"/>
-### PortIncCommandSetBurstArg
+<a name="bess.pb.PortInc.SetBurst()"/>
+### PortInc.SetBurst()
 
 
 | Field | Type | Label | Description |
@@ -589,8 +589,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | burst | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.PortOutArg"/>
-### PortOutArg
+<a name="bess.pb.PortOut()"/>
+### PortOut()
 
 
 | Field | Type | Label | Description |
@@ -598,8 +598,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | port | [string](#string) | optional |  |
 
 
-<a name="bess.pb.QueueArg"/>
-### QueueArg
+<a name="bess.pb.Queue()"/>
+### Queue()
 
 
 | Field | Type | Label | Description |
@@ -609,8 +609,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | prefetch | [bool](#bool) | optional |  |
 
 
-<a name="bess.pb.QueueCommandSetBurstArg"/>
-### QueueCommandSetBurstArg
+<a name="bess.pb.Queue.SetBurst()"/>
+### Queue.SetBurst()
 
 
 | Field | Type | Label | Description |
@@ -618,8 +618,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | burst | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.QueueCommandSetSizeArg"/>
-### QueueCommandSetSizeArg
+<a name="bess.pb.Queue.SetSize()"/>
+### Queue.SetSize()
 
 
 | Field | Type | Label | Description |
@@ -627,8 +627,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | size | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.QueueIncArg"/>
-### QueueIncArg
+<a name="bess.pb.QueueInc()"/>
+### QueueInc()
 
 
 | Field | Type | Label | Description |
@@ -639,8 +639,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | prefetch | [bool](#bool) | optional |  |
 
 
-<a name="bess.pb.QueueIncCommandSetBurstArg"/>
-### QueueIncCommandSetBurstArg
+<a name="bess.pb.QueueInc.SetBurst()"/>
+### QueueInc.SetBurst()
 
 
 | Field | Type | Label | Description |
@@ -648,8 +648,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | burst | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.QueueOutArg"/>
-### QueueOutArg
+<a name="bess.pb.QueueOut()"/>
+### QueueOut()
 
 
 | Field | Type | Label | Description |
@@ -658,17 +658,17 @@ Example use in bessctl: `lb.setMode('l2')`
 | qid | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.RandomUpdateArg"/>
-### RandomUpdateArg
+<a name="bess.pb.RandomUpdate()"/>
+### RandomUpdate()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [RandomUpdateArg.Field](#bess.pb.RandomUpdateArg.Field) | repeated |  |
+| fields | [RandomUpdate().Field](#bess.pb.RandomUpdate().Field) | repeated |  |
 
 
-<a name="bess.pb.RandomUpdateArg.Field"/>
-### RandomUpdateArg.Field
+<a name="bess.pb.RandomUpdate().Field"/>
+### RandomUpdate().Field
 
 
 | Field | Type | Label | Description |
@@ -679,16 +679,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | max | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.RandomUpdateCommandClearArg"/>
-### RandomUpdateCommandClearArg
+<a name="bess.pb.RandomUpdate.Clear()"/>
+### RandomUpdate.Clear()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.RewriteArg"/>
-### RewriteArg
+<a name="bess.pb.Rewrite()"/>
+### Rewrite()
 
 
 | Field | Type | Label | Description |
@@ -696,16 +696,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | templates | [bytes](#bytes) | repeated |  |
 
 
-<a name="bess.pb.RewriteCommandClearArg"/>
-### RewriteCommandClearArg
+<a name="bess.pb.Rewrite.Clear()"/>
+### Rewrite.Clear()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.RoundRobinArg"/>
-### RoundRobinArg
+<a name="bess.pb.RoundRobin()"/>
+### RoundRobin()
 
 
 | Field | Type | Label | Description |
@@ -714,8 +714,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | mode | [string](#string) | optional |  |
 
 
-<a name="bess.pb.RoundRobinCommandSetGatesArg"/>
-### RoundRobinCommandSetGatesArg
+<a name="bess.pb.RoundRobin.SetGates()"/>
+### RoundRobin.SetGates()
 
 
 | Field | Type | Label | Description |
@@ -723,8 +723,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | gates | [int64](#int64) | repeated |  |
 
 
-<a name="bess.pb.RoundRobinCommandSetModeArg"/>
-### RoundRobinCommandSetModeArg
+<a name="bess.pb.RoundRobin.SetMode()"/>
+### RoundRobin.SetMode()
 
 
 | Field | Type | Label | Description |
@@ -732,17 +732,17 @@ Example use in bessctl: `lb.setMode('l2')`
 | mode | [string](#string) | optional |  |
 
 
-<a name="bess.pb.SetMetadataArg"/>
-### SetMetadataArg
+<a name="bess.pb.SetMetadata()"/>
+### SetMetadata()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| attrs | [SetMetadataArg.Attribute](#bess.pb.SetMetadataArg.Attribute) | repeated |  |
+| attrs | [SetMetadata().Attribute](#bess.pb.SetMetadata().Attribute) | repeated |  |
 
 
-<a name="bess.pb.SetMetadataArg.Attribute"/>
-### SetMetadataArg.Attribute
+<a name="bess.pb.SetMetadata().Attribute"/>
+### SetMetadata().Attribute
 
 
 | Field | Type | Label | Description |
@@ -754,16 +754,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | offset | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.SinkArg"/>
-### SinkArg
+<a name="bess.pb.Sink()"/>
+### Sink()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.SourceArg"/>
-### SourceArg
+<a name="bess.pb.Source()"/>
+### Source()
 
 
 | Field | Type | Label | Description |
@@ -772,8 +772,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | burst | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.SourceCommandSetBurstArg"/>
-### SourceCommandSetBurstArg
+<a name="bess.pb.Source.SetBurst()"/>
+### Source.SetBurst()
 
 
 | Field | Type | Label | Description |
@@ -781,8 +781,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | burst | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.SourceCommandSetPktSizeArg"/>
-### SourceCommandSetPktSizeArg
+<a name="bess.pb.Source.SetPktSize()"/>
+### Source.SetPktSize()
 
 
 | Field | Type | Label | Description |
@@ -790,8 +790,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | pkt_size | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.SplitArg"/>
-### SplitArg
+<a name="bess.pb.Split()"/>
+### Split()
 
 
 | Field | Type | Label | Description |
@@ -801,25 +801,25 @@ Example use in bessctl: `lb.setMode('l2')`
 | offset | [int64](#int64) | optional |  |
 
 
-<a name="bess.pb.TimestampArg"/>
-### TimestampArg
+<a name="bess.pb.Timestamp()"/>
+### Timestamp()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.UpdateArg"/>
-### UpdateArg
+<a name="bess.pb.Update()"/>
+### Update()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [UpdateArg.Field](#bess.pb.UpdateArg.Field) | repeated |  |
+| fields | [Update().Field](#bess.pb.Update().Field) | repeated |  |
 
 
-<a name="bess.pb.UpdateArg.Field"/>
-### UpdateArg.Field
+<a name="bess.pb.Update().Field"/>
+### Update().Field
 
 
 | Field | Type | Label | Description |
@@ -829,25 +829,25 @@ Example use in bessctl: `lb.setMode('l2')`
 | value | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.UpdateCommandClearArg"/>
-### UpdateCommandClearArg
+<a name="bess.pb.Update.Clear()"/>
+### Update.Clear()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.UrlFilterArg"/>
-### UrlFilterArg
+<a name="bess.pb.UrlFilter()"/>
+### UrlFilter()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| blacklist | [UrlFilterArg.Url](#bess.pb.UrlFilterArg.Url) | repeated |  |
+| blacklist | [UrlFilter().Url](#bess.pb.UrlFilter().Url) | repeated |  |
 
 
-<a name="bess.pb.UrlFilterArg.Url"/>
-### UrlFilterArg.Url
+<a name="bess.pb.UrlFilter().Url"/>
+### UrlFilter().Url
 
 
 | Field | Type | Label | Description |
@@ -856,16 +856,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | path | [string](#string) | optional |  |
 
 
-<a name="bess.pb.VLANPopArg"/>
-### VLANPopArg
+<a name="bess.pb.VLANPop()"/>
+### VLANPop()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.VLANPushArg"/>
-### VLANPushArg
+<a name="bess.pb.VLANPush()"/>
+### VLANPush()
 
 
 | Field | Type | Label | Description |
@@ -873,24 +873,24 @@ Example use in bessctl: `lb.setMode('l2')`
 | tci | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.VLANSplitArg"/>
-### VLANSplitArg
+<a name="bess.pb.VLANSplit()"/>
+### VLANSplit()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.VXLANDecapArg"/>
-### VXLANDecapArg
+<a name="bess.pb.VXLANDecap()"/>
+### VXLANDecap()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.VXLANEncapArg"/>
-### VXLANEncapArg
+<a name="bess.pb.VXLANEncap()"/>
+### VXLANEncap()
 
 
 | Field | Type | Label | Description |
@@ -898,17 +898,17 @@ Example use in bessctl: `lb.setMode('l2')`
 | dstport | [uint64](#uint64) | optional |  |
 
 
-<a name="bess.pb.WildcardMatchArg"/>
-### WildcardMatchArg
+<a name="bess.pb.WildcardMatch()"/>
+### WildcardMatch()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [WildcardMatchArg.Field](#bess.pb.WildcardMatchArg.Field) | repeated |  |
+| fields | [WildcardMatch().Field](#bess.pb.WildcardMatch().Field) | repeated |  |
 
 
-<a name="bess.pb.WildcardMatchArg.Field"/>
-### WildcardMatchArg.Field
+<a name="bess.pb.WildcardMatch().Field"/>
+### WildcardMatch().Field
 
 
 | Field | Type | Label | Description |
@@ -918,8 +918,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | attribute | [string](#string) | optional |  |
 
 
-<a name="bess.pb.WildcardMatchCommandAddArg"/>
-### WildcardMatchCommandAddArg
+<a name="bess.pb.WildcardMatch.Add()"/>
+### WildcardMatch.Add()
 
 
 | Field | Type | Label | Description |
@@ -930,16 +930,16 @@ Example use in bessctl: `lb.setMode('l2')`
 | masks | [uint64](#uint64) | repeated |  |
 
 
-<a name="bess.pb.WildcardMatchCommandClearArg"/>
-### WildcardMatchCommandClearArg
+<a name="bess.pb.WildcardMatch.Clear()"/>
+### WildcardMatch.Clear()
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 
 
-<a name="bess.pb.WildcardMatchCommandDeleteArg"/>
-### WildcardMatchCommandDeleteArg
+<a name="bess.pb.WildcardMatch.Delete()"/>
+### WildcardMatch.Delete()
 
 
 | Field | Type | Label | Description |
@@ -948,8 +948,8 @@ Example use in bessctl: `lb.setMode('l2')`
 | masks | [uint64](#uint64) | repeated |  |
 
 
-<a name="bess.pb.WildcardMatchCommandSetDefaultGateArg"/>
-### WildcardMatchCommandSetDefaultGateArg
+<a name="bess.pb.WildcardMatch.SetDefaultGate()"/>
+### WildcardMatch.SetDefaultGate()
 
 
 | Field | Type | Label | Description |
