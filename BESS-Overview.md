@@ -17,4 +17,4 @@ In the BESS repository, the code for bessd can be found in `core/`, the code for
 
 No! BESS is entirely in userspace and binds directly to network interfaces (bypassing the kernel) using DPDK. Avoiding the overhead of the kernel networking stack is part of what makes BESS ultra-fast. Here is the same figure as above, but now with the kernel/user space division in view.
 
-![Illustration of four core components of BESS and how they fit together, including the kernel.](https://raw.githubusercontent.com/wiki/NetSys/bess/img/bess_arch_kernel.jpeg)
+![Illustration of four core components of BESS and how they fit together, including the kernel.](https://github.com/NetSys/bess/wiki/img/bess_arch_kernel.jpeg)
