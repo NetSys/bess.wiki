@@ -1,4 +1,4 @@
-# Protocol Documentation
+# Built-In Modules and Ports
 <a name="top"/>
 
 ## Table of Contents
@@ -216,7 +216,7 @@ which values to check for over these fields.
 Add() inserts a new rule into the ExactMatch module such that traffic matching i
 that bytestring will be forwarded
 out a specified gate.
-Example use: add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)
+Example use: `add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -226,7 +226,7 @@ Example use: add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)
 
 <a name="bess.pb.ExactMatchCommandClearArg"/>
 ### ExactMatchCommandClearArg
-The ExactMatch module has a commend `clear()` which takes no parameters.
+The ExactMatch module has a command `clear()` which takes no parameters.
 This command removes all rules from the ExactMatch module.
 
 | Field | Type | Label | Description |
@@ -236,7 +236,7 @@ This command removes all rules from the ExactMatch module.
 <a name="bess.pb.ExactMatchCommandDeleteArg"/>
 ### ExactMatchCommandDeleteArg
 The ExactMatch module has a command `delete(...)` which deletes an existing rule.
-Example use: delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])
+Example use: `delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -245,11 +245,13 @@ Example use: delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])
 
 <a name="bess.pb.ExactMatchCommandSetDefaultGateArg"/>
 ### ExactMatchCommandSetDefaultGateArg
-
+The ExactMatch module has a command `setDefaultGate(...)` which takes one parameter.
+This command routes all traffic which does _not_ match a rule to a specified gate.
+Example use in bessctl: `setDefaultGate(gate=2)`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gate | [uint64](#uint64) | optional |  |
+| gate | [uint64](#uint64) | optional | The gate number to send the default traffic out. |
 
 
 <a name="bess.pb.FlowGenArg"/>
@@ -312,20 +314,25 @@ Example use: delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])
 
 <a name="bess.pb.HashLBCommandSetGatesArg"/>
 ### HashLBCommandSetGatesArg
-
+The HashLB module has a command `setGates(...)` which takes one parameter.
+This function takes in a list of gate numbers to send hashed traffic out over.
+Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gates | [int64](#int64) | repeated |  |
+| gates | [int64](#int64) | repeated | A list of gate numbers to load balance traffic over |
 
 
 <a name="bess.pb.HashLBCommandSetModeArg"/>
 ### HashLBCommandSetModeArg
-
+The HashLB module has a command `setMode(...)` which takes one parameter.
+The mode specifies whether the load balancer will hash over the src/dest ethernet header (l2),
+over the src/dest IP addresses (l3), or over the flow 5-tuple (l4).
+Example use in bessctl: `lb.setMode('l2')`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| mode | [string](#string) | optional |  |
+| mode | [string](#string) | optional | What fields to hash over, l1, l2, or l3 are only valid values. |
 
 
 <a name="bess.pb.IPEncapArg"/>
