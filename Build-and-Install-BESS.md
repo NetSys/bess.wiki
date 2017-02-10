@@ -59,8 +59,4 @@ To experiment more with bessctl, you might try running some other configurations
 
 # Congrats! You're running BESS!
 
-From here, we recommend that you learn how to write your own BESS configuration scripts (so that you can choose from your own modules and connect them together how you want). Then you might choose your own adventure:
-
-* How to connect BESS to a network interface using DPDK
-* How to connect BESS to a virtual machine or application
-* How to write your own module code 
+From here, we recommend that you learn how to [write your own BESS configuration scripts](https://github.com/NetSys/bess/wiki/Writing-a-BESS-Configuration-Script) (so that you can choose from your own modules and connect them together how you want). 
