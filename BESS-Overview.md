@@ -12,3 +12,9 @@ To get started with BESS, you should know about four key components of BESS:
 * __bessctl__: this is the controller for bessd. bessctl offers a command-line interface allowing an administrator to configure which ports are connected to which modules, inspect where traffic is flowing within bessd, and a variety of other useful administrative commands.
 
 In the BESS repository, the code for bessd can be found in `core/`, the code for ports can be found in `core/drivers/`, the code for modules can be found in `core/modules/` and the core for bessctl can be found in `bessctl/`. If this is your first time using BESS, don't worry about the code so much -- we'll focus on getting BESS [built and running](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS) and how to use it first.
+
+### Bonus Round: Does BESS Run in the Kernel?
+
+No! BESS is entirely in userspace and binds directly to network interfaces (bypassing the kernel) using DPDK. Avoiding the overhead of the kernel networking stack is part of what makes BESS ultra-fast. Here is the same figure as above, but now with the kernel/user space division in view.
+
+![Illustration of four core components of BESS and how they fit together, including the kernel.](https://raw.githubusercontent.com/wiki/NetSys/bess/img/bess_arch_kernel.jpeg)
