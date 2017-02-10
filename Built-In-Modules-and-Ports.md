@@ -358,18 +358,23 @@ Example use in bessctl: `lb.setMode('l2')`
 
 <a name="bess.pb.IPLookup.Add()"/>
 ### IPLookup.Add()
-
+The IPLookup module has a command `add(...)` which takes three paramters.
+This function accepts the routing rules -- CIDR prefix, CIDR prefix length, and what gate to forward
+matching traffic out on.
+Example use in bessctl: `table.add(prefix='10.0.0.0', prefix_len=8, gate=2)`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| prefix | [string](#string) | optional |  |
-| prefix_len | [uint64](#uint64) | optional |  |
-| gate | [uint64](#uint64) | optional |  |
+| prefix | [string](#string) | optional | The CIDR IP part of the prefix to match |
+| prefix_len | [uint64](#uint64) | optional | The prefix length |
+| gate | [uint64](#uint64) | optional | The number of the gate to forward matching traffic on. |
 
 
 <a name="bess.pb.IPLookup.Clear()"/>
 ### IPLookup.Clear()
-
+The IPLookup module has a command `clear()` which takes no parameters.
+This function removes all rules in the IPLookup table.
+Example use in bessctl: `myiplookuptable.clear()`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -557,8 +562,8 @@ Example use in bessctl: `lb.setMode('l2')`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| internal_addr_block | [string](#string) | optional |  |
-| external_addr_block | [string](#string) | optional |  |
+| internal_addr_block | [string](#string) | optional | Internal IP block in CIDR. |
+| external_addr_block | [string](#string) | optional | External IP block in CIDR. |
 
 
 <a name="bess.pb.NoOp()"/>
@@ -852,8 +857,8 @@ Example use in bessctl: `lb.setMode('l2')`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| host | [string](#string) | optional |  |
-| path | [string](#string) | optional |  |
+| host | [string](#string) | optional | Host field, e.g. "www.google.com" |
+| path | [string](#string) | optional | Path prefix, e.g. "/" |
 
 
 <a name="bess.pb.VLANPop()"/>
