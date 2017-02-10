@@ -39,5 +39,12 @@ At first glance, a couple of things should become clear to you:
 * You can create packets in your script using [scapy](http://www.secdev.org/projects/scapy/), which is a convenient packet-manipulation library in Python.
 * You can write functions, create lists, etc. all like in normal Python.
 
+To understand what this script says in particular, really all the action is happening on the line
+    Source() -> Rewrite(templates=packets) -> fw -> Sink()
+
+Here we have a chain of four modules. Since we are not connected to any network interfaces or applications to give us "real traffic", this example creates all of its own packets using a Source() module. A Source() module creates literally empty packets with no data in them. With a `->` we connect the output of Source() to the input of a Rewrite module. Rewrite is a module that takes in a parameter -- a packet "template" -- and Rewrite fills in all the packets that come in to it with a copy of one of the packet templates. 
+
+After the packets have been filled in with data, we send the packets to fw, our ACL. Recall above that we named our ACL module fw, so now we can reference it in Python by this name. When we instantiated fw, we gave ACL a parameter as well. By default, ACL drops all packets that comes in. However, we gave it a rule to allow through (drop:False) all packets where `src_ip` matches `172.12.0.0/16`, so packets in this prefix will be allowed through. All of the packets that are allowed through by fw are passed (via another `->`) to Sink(), which is just a module that deletes every packet that comes in to it. Once again, normally we would probably pass all of the traffic out on a port to an application or to a network interface, but since this is just an example we will just drop all of the traffic.
+
 # What is happening under the hood when I run a script?
  
