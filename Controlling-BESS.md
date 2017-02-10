@@ -29,3 +29,12 @@ Here's what you will see:
     fw::ACL(rules=[{'src_ip': '172.12.0.0/16', 'drop': False}])
 
     Source() -> Rewrite(templates=packets) -> fw -> Sink()
+
+At first glance, a couple of things should become clear to you:
+* BESS scripts are really just [Python programs](https://www.learnpython.org/) with a few additional features glued in.
+    * You can see how these additional features are glued in in `bess/bessctl/sugar.py` if you are super curious.
+    * The key "sugar" features to know about: you can create modules by declaring module objects, you can connect modules to each other (connect their gates) using arrows `->` (which represent unidirectional packet flow) and you can give a module a name by assigning a name with `::` (like `fw::ACL(...` in the example above).
+* You can create packets in your script using [scapy](http://www.secdev.org/projects/scapy/), which is a convenient packet-manipulation library in Python.
+* You can write functions, create lists, etc. all like in normal Python.
+
+ 
