@@ -1,5 +1,7 @@
 Once you know how to use bessctl, you know how to interact with BESS. So far, you've configured BESS by telling it to load some built-in BESS sample scripts. This page will tell you how to write your own configuration scripts.
 
+# Looking Inside a Script
+
 First let's look at a familiar configuration script: `samples/acl`. From the `bess/` main directory, the file is stored in `bess/bessctl/conf/samples/acl.bess`; go ahead and open it in your editor of choice (which we presume is vim if you are a cool person). 
 
 Here's what you will see:
@@ -37,4 +39,5 @@ At first glance, a couple of things should become clear to you:
 * You can create packets in your script using [scapy](http://www.secdev.org/projects/scapy/), which is a convenient packet-manipulation library in Python.
 * You can write functions, create lists, etc. all like in normal Python.
 
+# What is happening under the hood when I run a script?
  
