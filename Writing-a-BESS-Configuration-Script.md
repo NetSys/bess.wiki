@@ -47,4 +47,6 @@ Here we have a chain of four modules. Since we are not connected to any network 
 After the packets have been filled in with data, we send the packets to fw, our ACL. Recall above that we named our ACL module fw, so now we can reference it in Python by this name. When we instantiated fw, we gave ACL a parameter as well. By default, ACL drops all packets that comes in. However, we gave it a rule to allow through (drop:False) all packets where `src_ip` matches `172.12.0.0/16`, so packets in this prefix will be allowed through. All of the packets that are allowed through by fw are passed (via another `->`) to Sink(), which is just a module that deletes every packet that comes in to it. Once again, normally we would probably pass all of the traffic out on a port to an application or to a network interface, but since this is just an example we will just drop all of the traffic.
 
 # What is happening under the hood when I run a script?
+
+# Okay, let me write a script already!
  
