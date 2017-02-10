@@ -48,7 +48,7 @@ After the packets have been filled in with data, we send the packets to fw, our 
 
 # What is happening under the hood when I run a script?
 
-Recall from the overview that bessd actually forwards the packets, and bessctl is just a configuration script that tells bessd what to do. 
+Recall from the overview that bessd actually forwards the packets, and bessctl is just a program that tells bessd what to do. 
 
 # Okay, let me write a script already!
  
