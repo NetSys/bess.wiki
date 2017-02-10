@@ -51,7 +51,9 @@ You should now see a command prompt that says `localhost:10514`. This means that
     > run samples/acl
     > monitor pipeline
 
-`run samples/wildcardmatch` starts up a sample configuration of modules. bessd is not connected to any network interface cards or VMs so it creates its own packets to forward using a Source module; it then forwards them through an ACL module which filters out half of the packets (those that match a blacklisted term). `monitor pipeline` is a quick way to see how packets are flowing in your bessd configuration -- you can always type monitor pipeline to see all of the modules and ports in the system and how many packets per second are flowing through them.
+`run samples/acl` starts up a sample configuration of modules. bessd is not connected to any network interface cards or VMs so it creates its own packets to forward using a Source module; it then forwards them through an ACL module which filters out half of the packets (those that match a blacklisted term). `monitor pipeline` is a quick way to see how packets are flowing in your bessd configuration -- you can always type monitor pipeline to see all of the modules and ports in the system and how many packets per second are flowing through them.
+
+![Visual display from bessctl](https://raw.githubusercontent.com/wiki/NetSys/bess/img/screenshot_acl_pipeline.jpeg)
 
 To experiment more with bessctl, you might try running some other configurations (`run samples/` and tab will show you a list of auto-complete options to play with) or type `help` to get a list of available commands.
 
