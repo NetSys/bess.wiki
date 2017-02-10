@@ -4,7 +4,7 @@
 The module_msg.proto file is stored in `bess/protobuf/` and it supplies the glue between
 bessd modules and bessctl modules. Whenever you call a function in bessctl, a corresponding function
 is called on modules in bessd. This file lists all modules, their initialization parameters
-and any functions that may be called on them. The communication between them is handled by [grpc](http://www.grpc.io/) and [protobuf](https://developers.google.com/protocol-buffers/). 
+and any functions that may be called on them. The communication between bessctl and bessd is handled by [grpc](http://www.grpc.io/) and [protobuf](https://developers.google.com/protocol-buffers/). 
 
 ## Table of Contents
 * [module_msg.proto](#module_msg.proto)
