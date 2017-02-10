@@ -50,7 +50,7 @@ After the packets have been filled in with data, we send the packets to fw, our 
 
 Recall from the overview that bessd actually forwards the packets, and bessctl is just a program that tells bessd what to do. 
 
-When you declare a module object in Python (e.g., Sink(), fw::ACL(_...parameters..._)), bessctl tells bessd to create a Sink module inside bessd; this Sink() module in bessd is actually implemented in C++! You can look at all of the implementations of all modules in `bess/core/modules`. Whenever you write a new module in C++, the bess build script will create corresponding objects in Python for you to use in bessctl. Whatever you tell the Python object to do will be sent to the C++ object in bessd. Similarly, whenever you declare a `->` in Python connecting two Python objects, bessd will connect the C++ modules representing those same modules on the dataplane.
+When you declare a module object in Python (e.g., Sink(), fw::ACL(_...parameters..._)), bessctl tells bessd to create a Sink module inside bessd; this Sink module that runs inside bessd is actually implemented in C++! You can look at all of the implementations of all modules in `bess/core/modules`. Whenever you write a new module in C++, the bess build script will create corresponding objects in Python for you to use in bessctl. Whatever you tell the Python object to do will be sent to the C++ object in bessd. Similarly, whenever you declare a `->` in Python connecting two Python objects, bessd will connect the C++ modules representing those same modules on the dataplane.
 
 All of this magic glue between your Python script and the actual, running C++ code in bessd is achieved using [protobufs](https://developers.google.com/protocol-buffers/) and [grpc](http://www.grpc.io/).
 
