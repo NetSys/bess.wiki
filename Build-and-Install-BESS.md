@@ -46,7 +46,7 @@ You will now enter a command line interface. You should see an error saying that
 
     > daemon start
 
-You should now see a command prompt that says `localhost:1504`. This means that you have successfully started a bessd instance (which is currently forwarding no packets) and that your bessctl instance is communicating with bessd over a local socket. To make your bessd instance forward some packets, try running a sample script!
+You should now see a command prompt that says `localhost:10514`. This means that you have successfully started a bessd instance (which is currently forwarding no packets) and that your bessctl instance is communicating with bessd over a local socket. To make your bessd instance forward some packets, try running a sample script!
 
     > run samples/acl
     > monitor pipeline
