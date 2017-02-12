@@ -10,7 +10,7 @@ BESS runs best under Ubuntu 16.04 LTS with Linux kernel 4.4.0 x86_64. It's easie
 
 Once you have your host configured, go ahead and clone the BESS codebase and cd to the new directory:
 
-    https://github.com/NetSys/bess.git
+    git clone https://github.com/NetSys/bess.git
     cd bess/
 
 # Install dependencies
