@@ -106,7 +106,8 @@ and any functions that may be called on them. The communication between bessctl 
 
 <a name="bess.pb.ACL()"/>
 ### ACL()
-
+The module ACL creates an access control module which by default blocks all traffic, unless it contains a rule which specifies otherwise.
+Examples of ACL can be found in [acl.bess](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/acl.bess)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -445,7 +446,7 @@ It returns the gate that a requested MAC address is currently assigned to.
 ### L2Forward.Populate()
 The L2Forward module has a command `populate(...)` which allows for fast creation
 of the forwarding table given a range of MAC addresses. The funciton takes in a
-`base' MAC address, a count (number of MAC addresses), and a gate_id. The module
+'base' MAC address, a count (number of MAC addresses), and a gate_id. The module
 will route all MAC addresses starting from the base address, up to base+count address
 round-robin over gate_count total gates.
 For example, `populate(base='11:22:33:44:00', count = 10, gate_count = 2) would
@@ -941,19 +942,20 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.WildcardMatch.Add()"/>
 ### WildcardMatch.Add()
-
+The module WildcardMatch has a command `add(...)` which inserts a new rule into the WildcardMatch module. For an example of code using WilcardMatch see `bess/bessctl/conf/samples/wildcardmatch.bess`.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gate | [uint64](#uint64) | optional |  |
-| priority | [int64](#int64) | optional |  |
-| values | [uint64](#uint64) | repeated |  |
-| masks | [uint64](#uint64) | repeated |  |
+| gate | [uint64](#uint64) | optional | The gate to direct traffic matching this rule to. |
+| priority | [int64](#int64) | optional | If a packet matches multiple rules, the rule with higher priority will be applied. If priorities are equal behavior is undefined. |
+| values | [uint64](#uint64) | repeated | The values to check for in each fieild. |
+| masks | [uint64](#uint64) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
 
 
 <a name="bess.pb.WildcardMatch.Clear()"/>
 ### WildcardMatch.Clear()
-
+The function `clear()` for WildcardMatch takes no parameters, it clears
+all state in the WildcardMatch module (is equivalent to calling delete for all rules)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -961,17 +963,18 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.WildcardMatch.Delete()"/>
 ### WildcardMatch.Delete()
-
+The module WildcardMatch has a command `delete(...)` which removes a rule -- simply specify the values and masks from the previously inserted rule to remove them.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| values | [uint64](#uint64) | repeated |  |
-| masks | [uint64](#uint64) | repeated |  |
+| values | [uint64](#uint64) | repeated | The values being checked for in the rule |
+| masks | [uint64](#uint64) | repeated | The bitmask from the rule. |
 
 
 <a name="bess.pb.WildcardMatch.SetDefaultGate()"/>
 ### WildcardMatch.SetDefaultGate()
-
+For traffic which does not match any rule in the WildcardMatch module,
+the `setDefaultGate(...)` function specifies which gate to send this extra traffic to.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
