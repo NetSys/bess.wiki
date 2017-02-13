@@ -119,12 +119,12 @@ and any functions that may be called on them. The communication between bessctl 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| src_ip | [string](#string) | optional |  |
-| dst_ip | [string](#string) | optional |  |
-| src_port | [uint32](#uint32) | optional |  |
-| dst_port | [uint32](#uint32) | optional |  |
-| established | [bool](#bool) | optional |  |
-| drop | [bool](#bool) | optional |  |
+| src_ip | [string](#string) | optional | Source IP block in CIDR. Wildcard if "". |
+| dst_ip | [string](#string) | optional | Destination IP block in CIDR. Wildcard if "". |
+| src_port | [uint32](#uint32) | optional | Source port: 80. Wildcard if 0. |
+| dst_port | [uint32](#uint32) | optional | Destination port. Wildcard if 0. |
+| established | [bool](#bool) | optional | Not implemented |
+| drop | [bool](#bool) | optional | Drop matched packets if true. |
 
 
 <a name="bess.pb.BPF()"/>
@@ -392,7 +392,9 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.L2Forward.Add()"/>
 ### L2Forward.Add()
-
+The L2Forward module forwards traffic via exact match over the Ethernet
+destination address. The command `add(...)`  allows you to specifiy a
+MAC address and which gate the L2Forward module should direct it out of.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -405,51 +407,63 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| addr | [string](#string) | optional |  |
-| gate | [int64](#int64) | optional |  |
+| addr | [string](#string) | optional | The MAC address to match |
+| gate | [int64](#int64) | optional | Which gate to send out traffic matching this address. |
 
 
 <a name="bess.pb.L2Forward.Delete()"/>
 ### L2Forward.Delete()
-
+The L2Forward module has a function `delete(...)` to remove a rule
+from the MAC forwarding table.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| addrs | [string](#string) | repeated |  |
+| addrs | [string](#string) | repeated | The address to remove from the forwarding table |
 
 
 <a name="bess.pb.L2Forward.Lookup()"/>
 ### L2Forward.Lookup()
-
+The L2Forward module has a function `lookup(...)` to query what output gate
+a given MAC address will be forwared to; it returns the gate ID number.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| addrs | [string](#string) | repeated |  |
+| addrs | [string](#string) | repeated | The MAC address to query for |
 
 
 <a name="bess.pb.L2Forward.LookupResponse"/>
 ### L2Forward.LookupResponse
-
+This message type provides the reponse to the L2Forward function `lookup(..)`.
+It returns the gate that a requested MAC address is currently assigned to.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gates | [uint64](#uint64) | repeated |  |
+| gates | [uint64](#uint64) | repeated | The gate ID that the requested MAC address maps to |
 
 
 <a name="bess.pb.L2Forward.Populate()"/>
 ### L2Forward.Populate()
-
+The L2Forward module has a command `populate(...)` which allows for fast creation
+of the forwarding table given a range of MAC addresses. The funciton takes in a
+`base' MAC address, a count (number of MAC addresses), and a gate_id. The module
+will route all MAC addresses starting from the base address, up to base+count address
+round-robin over gate_count total gates.
+For example, `populate(base='11:22:33:44:00', count = 10, gate_count = 2) would
+route addresses 11:22:33:44::(00, 02, 04, 06, 08) out a gate 0 and the odd-suffixed
+addresses out gate 1.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| base | [string](#string) | optional |  |
-| count | [int64](#int64) | optional |  |
-| gate_count | [int64](#int64) | optional |  |
+| base | [string](#string) | optional | The base MAC address |
+| count | [int64](#int64) | optional | How many addresses beyond base to populate into the routing table |
+| gate_count | [int64](#int64) | optional | How many gates to create in the L2Forward module. |
 
 
 <a name="bess.pb.L2Forward.SetDefaultGate()"/>
 ### L2Forward.SetDefaultGate()
-
+For traffic reaching the L2Forward module which does not match a MAC rule,
+the function `setDefaultGate(...)` allows you to specify a default gate
+to direct unmatched traffic to.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -475,7 +489,8 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.Measure.GetSummary()"/>
 ### Measure.GetSummary()
-
+This function requests a summary of the statistics stored in the Measure module.
+It takes no parameters and returns a GetSummaryResponse.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -483,19 +498,20 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.Measure.GetSummaryResponse"/>
 ### Measure.GetSummaryResponse
-
+The Measure module function `getSummary()` takes no parameters and returns the following
+values.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| timestamp | [double](#double) | optional |  |
-| packets | [uint64](#uint64) | optional |  |
-| bits | [uint64](#uint64) | optional |  |
-| total_latency_ns | [uint64](#uint64) | optional |  |
-| latency_min_ns | [uint64](#uint64) | optional |  |
-| latency_avg_ns | [uint64](#uint64) | optional |  |
-| latency_max_ns | [uint64](#uint64) | optional |  |
-| latency_50_ns | [uint64](#uint64) | optional |  |
-| latency_99_ns | [uint64](#uint64) | optional |  |
+| timestamp | [double](#double) | optional | What time it is now? |
+| packets | [uint64](#uint64) | optional | The total number of packets seen by this module. |
+| bits | [uint64](#uint64) | optional | The total number of bits seen by this module. |
+| total_latency_ns | [uint64](#uint64) | optional | Sum of all round trip times across all packets |
+| latency_min_ns | [uint64](#uint64) | optional | The minimum latency for any packet observed by the Measure module. |
+| latency_avg_ns | [uint64](#uint64) | optional | The average latency for all packets. |
+| latency_max_ns | [uint64](#uint64) | optional | The max latency for any packet |
+| latency_50_ns | [uint64](#uint64) | optional | The 50th percentile latency over all packets |
+| latency_99_ns | [uint64](#uint64) | optional | The 99th percentile latency over all packets. |
 
 
 <a name="bess.pb.Merge()"/>
@@ -587,11 +603,11 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.PortInc.SetBurst()"/>
 ### PortInc.SetBurst()
-
+The module PortInc has a function SetBurst that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional |  |
+| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 <a name="bess.pb.PortOut()"/>
@@ -616,20 +632,20 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.Queue.SetBurst()"/>
 ### Queue.SetBurst()
-
+The module QueueInc has a function `setBurst(...)` that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional |  |
+| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 <a name="bess.pb.Queue.SetSize()"/>
 ### Queue.SetSize()
-
+The module QueueInc has a function `setSize(...)` that allows specifying the size of the queue in total number of packets.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
+| size | [uint64](#uint64) | optional | The maximum number of packets to store in the queue. |
 
 
 <a name="bess.pb.QueueInc()"/>
@@ -646,11 +662,11 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.QueueInc.SetBurst()"/>
 ### QueueInc.SetBurst()
-
+The module QueueInc has a function `setBurst(...)` that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional |  |
+| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 <a name="bess.pb.QueueOut()"/>
@@ -686,7 +702,7 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.RandomUpdate.Clear()"/>
 ### RandomUpdate.Clear()
-
+The function `clear()` for RandomUpdate takes no parameters and clears all state in the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -703,7 +719,7 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.Rewrite.Clear()"/>
 ### Rewrite.Clear()
-
+The function `clear()` for Rewrite takes no parameters and clears all state in the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -836,7 +852,7 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.Update.Clear()"/>
 ### Update.Clear()
-
+The function `clear()` for Update takes no parameters and clears all state in the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
