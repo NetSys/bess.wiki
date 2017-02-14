@@ -1,10 +1,5 @@
-# Built-In Modules and Ports
+# Protocol Documentation
 <a name="top"/>
-
-The module_msg.proto file is stored in `bess/protobuf/` and it supplies the glue between
-bessd modules and bessctl modules. Whenever you call a function in bessctl, a corresponding function
-is called on modules in bessd. This file lists all modules, their initialization parameters
-and any functions that may be called on them. The communication between bessctl and bessd is handled by [grpc](http://www.grpc.io/) and [protobuf](https://developers.google.com/protocol-buffers/). 
 
 ## Table of Contents
 * [module_msg.proto](#module_msg.proto)
@@ -111,12 +106,12 @@ Examples of ACL can be found in [acl.bess](https://github.com/NetSys/bess/blob/m
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| rules | [ACL().Rule](#bess.pb.ACL().Rule) | repeated |  |
+| rules | [ACL().Rule](#bess.pb.ACL().Rule) | repeated | A list of ACL rules. |
 
 
 <a name="bess.pb.ACL().Rule"/>
 ### ACL().Rule
-
+One ACL rule is represented by the following 6-tuple.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -130,22 +125,22 @@ Examples of ACL can be found in [acl.bess](https://github.com/NetSys/bess/blob/m
 
 <a name="bess.pb.BPF()"/>
 ### BPF()
-
+The BPF module is an access control module that selects packets based on whether they match a BPF rule.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| filters | [BPF().Filter](#bess.pb.BPF().Filter) | repeated |  |
+| filters | [BPF().Filter](#bess.pb.BPF().Filter) | repeated | The BPF initialized function takes a list of BPF filters. |
 
 
 <a name="bess.pb.BPF().Filter"/>
 ### BPF().Filter
-
+One BPF filter is represented by the following 3-tuple.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| priority | [int64](#int64) | optional |  |
-| filter | [string](#string) | optional |  |
-| gate | [int64](#int64) | optional |  |
+| priority | [int64](#int64) | optional | The prioirty level for this rule. If a packet matches multiple rules, it will be forwarded out the gate with the highest priority. |
+| filter | [string](#string) | optional | The actual BPF string. |
+| gate | [int64](#int64) | optional | What gate to forward packets that match this BPF to. |
 
 
 <a name="bess.pb.BPF.Clear()"/>
@@ -162,7 +157,9 @@ This command removes all filters from the module.
 
 <a name="bess.pb.Buffer()"/>
 ### Buffer()
-
+The Buffer module takes no parameters to initialize (ie, `Buffer()` is sufficient to create one).
+Buffer accepts packets and stores them; it may forard them to the next module only after it has
+received enough packets to fill an entire PacketBatch.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -170,7 +167,7 @@ This command removes all filters from the module.
 
 <a name="bess.pb.Bypass()"/>
 ### Bypass()
-
+The Bypass module bypasses packets without any processing. It requires no parameters to initialize. Bypass is useful primarily for testing and performance evaluation.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -178,16 +175,18 @@ This command removes all filters from the module.
 
 <a name="bess.pb.Dump()"/>
 ### Dump()
-
+The Dump module blindly forwards packets without modifying them. It periodically samples a packet and prints out out to the BESS log (by default stored in `/tmp/bessd.INFO`).
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| interval | [double](#double) | optional |  |
+| interval | [double](#double) | optional | How frequently to sample and print a packet, in seconds. |
 
 
 <a name="bess.pb.EtherEncap()"/>
 ### EtherEncap()
-
+The EtherEncap module wraps packets in an Ethernet header, but it takes no parameters. Instead, Ethernet source, destination, and type are pulled from a packet's metadata.
+For example: `SetMetadata('dst_mac', 11:22:33:44:55) -> EtherEncap()`
+This is useful when upstream modules wish to assign a MAC address to a packet, e.g., due to an ARP request.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -195,23 +194,27 @@ This command removes all filters from the module.
 
 <a name="bess.pb.ExactMatch()"/>
 ### ExactMatch()
-
+The ExactMatch module splits packets along output gates according to exact match values in arbitrary packet fields.
+As parameters, you must specify which fields in the packet to match over. You can add rules using the function `ExactMatch.add(...)`
+Fields may be stored either in the packet data or the packet metadata.
+An example script using the ExactMatch code is found
+in [`bess/bessctl/conf/samples/exactmatch.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/exactmatch.bess).
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [ExactMatch().Field](#bess.pb.ExactMatch().Field) | repeated |  |
+| fields | [ExactMatch().Field](#bess.pb.ExactMatch().Field) | repeated | A list of ExactMatch Fields |
 
 
 <a name="bess.pb.ExactMatch().Field"/>
 ### ExactMatch().Field
-
+An ExactMatch Field specifies a field over which to check for ExactMatch rules.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
-| mask | [uint64](#uint64) | optional |  |
-| name | [string](#string) | optional |  |
-| offset | [int64](#int64) | optional |  |
+| size | [uint64](#uint64) | optional | The length, in bytes, of the field to inspect. |
+| mask | [uint64](#uint64) | optional | A bitmask over the field to specify which bits to inspect (default 0xff). |
+| name | [string](#string) | optional | Metadata attribute name. |
+| offset | [int64](#int64) | optional | The offset, in bytes, from the start of the packet that the field resides in. |
 
 
 <a name="bess.pb.ExactMatch.Add()"/>
