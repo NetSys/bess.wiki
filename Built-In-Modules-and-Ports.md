@@ -12,8 +12,8 @@
 The module ACL creates an access control module which by default blocks all traffic, unless it contains a rule which specifies otherwise.
 Examples of ACL can be found in [acl.bess](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/acl.bess)
 
-Input Gates: 1
-Output Gates: 1
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
