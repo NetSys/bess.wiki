@@ -265,35 +265,49 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 
 <a name="bess.pb.FlowGen()"/>
 ### FlowGen()
-
+The FlowGen module generates TCP flows of packets with correct SYN/FIN flags and sequence numbers.
+This module is useful for testing, e.g., a NAT module or other flow-aware code.
+Flow data is generated off a base, "template" packet by modifying the IP src/dst and TCP src/dst. By default, only the ports are changed and will be modified by incrementing the template ports by up to 2000 more than the template values.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| template | [bytes](#bytes) | optional |  |
-| pps | [double](#double) | optional |  |
-| flow_rate | [double](#double) | optional |  |
-| flow_duration | [double](#double) | optional |  |
-| arrival | [string](#string) | optional |  |
-| duration | [string](#string) | optional |  |
-| quick_rampup | [bool](#bool) | optional |  |
-| ip_src_range | [uint32](#uint32) | optional |  |
-| ip_dst_range | [uint32](#uint32) | optional |  |
-| port_src_range | [uint32](#uint32) | optional |  |
-| port_dst_range | [uint32](#uint32) | optional |  |
+| template | [bytes](#bytes) | optional | The packet "template". All data packets are derived from this template and contain the same payload. |
+| pps | [double](#double) | optional | The total number of pps to generate. |
+| flow_rate | [double](#double) | optional | The number of new flows to create every second. flow_rate must be <= pps. |
+| flow_duration | [double](#double) | optional | The lifetime of a flow in seconds. |
+| arrival | [string](#string) | optional | The packet arrival distribution -- must be either "uniform" or "exponential" |
+| duration | [string](#string) | optional | The flow duration distribution -- must be either "uniform" or "pareto" |
+| quick_rampup | [bool](#bool) | optional | Whether or not to populate the flowgenerator with initial flows (start generating full pps rate immediately) or to wait for new flows to be generated naturall (all flows have a SYN packet). |
+| ip_src_range | [uint32](#uint32) | optional | When generating new flows, FlowGen modifies the template packet by changing the IP src, incrementing it by at most ip_src_range. |
+| ip_dst_range | [uint32](#uint32) | optional | When generating new flows, FlowGen modifies the template packet by changing the IP dst, incrementing it by at most ip_dst_range. |
+| port_src_range | [uint32](#uint32) | optional | When generating new flows, FlowGen modifies the template packet by changing the TCP port, incrementing it by at most port_src_range. |
+| port_dst_range | [uint32](#uint32) | optional | When generating new flows, FlowGen modifies the template packet by changing the TCP dst port, incrementing it by at most port_dst_range. |
 
 
 <a name="bess.pb.GenericDecap()"/>
 ### GenericDecap()
-
+The GenericDecap module strips off the first few bytes of data from a packet.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| bytes | [uint64](#uint64) | optional |  |
+| bytes | [uint64](#uint64) | optional | The number of bytes to strip off. |
 
 
 <a name="bess.pb.GenericEncap()"/>
 ### GenericEncap()
+The GenericEncap module adds a header to packets passing through it.
+Takes a list of fields. Each field is either:
 
+ 1. {'size': X, 'value': Y}		(for constant values)
+ 2. {'size': X, 'attr': Y}		(for metadata attributes)
+
+e.g.: GenericEncap([{'size': 4, 'value':0xdeadbeef},
+                    {'size': 2, 'attr':'foo'},
+                    {'size': 2, 'value':0x1234}])
+will prepend a 8-byte header:
+   de ad be ef <xx> <xx> 12 34
+where the 2-byte <xx> <xx> comes from the value of metadata arribute 'foo'
+for each packet.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -302,23 +316,24 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 
 <a name="bess.pb.GenericEncap().Field"/>
 ### GenericEncap().Field
-
+A GenericEncap field represents one field in the new packet header.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
-| attr_name | [string](#string) | optional |  |
-| value | [uint64](#uint64) | optional |  |
+| size | [uint64](#uint64) | optional | The length of the field. |
+| attr_name | [string](#string) | optional | The metadata name to pull the field value from |
+| value | [uint64](#uint64) | optional | Or, the fixed value to insert into the packet. |
 
 
 <a name="bess.pb.HashLB()"/>
 ### HashLB()
-
+The HashLB module partitions packets between output gates according to either
+a hash over their MAC src/dst (mode=l2), their IP src/dst (mode=l3), or the full IP/TCP 5-tuple (mode=l4).
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gates | [int64](#int64) | repeated |  |
-| mode | [string](#string) | optional |  |
+| gates | [int64](#int64) | repeated | A list of gate numbers over which to partition packets |
+| mode | [string](#string) | optional | The mode (l2, l3, or l4) for the hash function. |
 
 
 <a name="bess.pb.HashLB.SetGates()"/>
@@ -346,7 +361,9 @@ Example use in bessctl: `lb.setMode('l2')`
 
 <a name="bess.pb.IPEncap()"/>
 ### IPEncap()
-
+Encapsulates a packet with an IP header, where IP src, dst, and proto are filled in 
+by metadata values carried with the packet. Metadata values must include:
+ip_src, ip_dst, ip_proto, ip_nexthop, and ether_type.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -354,7 +371,8 @@ Example use in bessctl: `lb.setMode('l2')`
 
 <a name="bess.pb.IPLookup()"/>
 ### IPLookup()
-
+An IPLookup module perfroms LPM lookups over a packet destination.
+To add rules to the IPLookup table, use `IPLookup.add()`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -386,12 +404,14 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.L2Forward()"/>
 ### L2Forward()
-
+An L2Forward module forwards packets according to fixed routes specified.
+Note that this is __not__ a learning switch -- forwards according to fixed
+routes specified by `add(..)`.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [int64](#int64) | optional |  |
-| bucket | [int64](#int64) | optional |  |
+| size | [int64](#int64) | optional | Configures the forwarding hash table -- total number of hash table entries. |
+| bucket | [int64](#int64) | optional | Configures the forwarding hash table -- total number of slots per hash value. |
 
 
 <a name="bess.pb.L2Forward.Add()"/>
@@ -476,7 +496,8 @@ to direct unmatched traffic to.
 
 <a name="bess.pb.MACSwap()"/>
 ### MACSwap()
-
+The MACSwap module takes no arguments. It swaps the src/destination MAC addresses
+within a packet.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -484,11 +505,14 @@ to direct unmatched traffic to.
 
 <a name="bess.pb.Measure()"/>
 ### Measure()
-
+The measure module tracks latencies, packets per second, and other statistics.
+It should be paired with a Timestamp module, which attaches a timestamp to packets.
+The measure module will log how long (in nanoseconds) it has been for each packet it received since it was timsestamped.
+An example of the Measure module in use is in [`bess/bessctl/conf/perftest/latency/bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/latency.bess).
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| warmup | [int64](#int64) | optional |  |
+| warmup | [int64](#int64) | optional | How long to wait, in seconds, between starting the module and taking measurements. |
 
 
 <a name="bess.pb.Measure.GetSummary()"/>
@@ -520,7 +544,8 @@ values.
 
 <a name="bess.pb.Merge()"/>
 ### Merge()
-
+The merge module takes no parameters. It has multiple input gates,
+and passes out all packets from a single output gate.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -528,7 +553,7 @@ values.
 
 <a name="bess.pb.MetadataTest()"/>
 ### MetadataTest()
-
+The MetadataTest module is used for internal testing purposes.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -569,11 +594,14 @@ values.
 
 <a name="bess.pb.NAT()"/>
 ### NAT()
-
+The NAT module implements address translation, rewriting packet source addresses
+for a specified internal prefix with IPs according to a specified
+external prefix. To see an example
+of NAT in use, see [`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| rules | [NAT().Rule](#bess.pb.NAT().Rule) | repeated |  |
+| rules | [NAT().Rule](#bess.pb.NAT().Rule) | repeated | A list of rules for rewriting |
 
 
 <a name="bess.pb.NAT().Rule"/>
@@ -588,7 +616,7 @@ values.
 
 <a name="bess.pb.NoOp()"/>
 ### NoOp()
-
+This module is used for testing purposes.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -596,13 +624,16 @@ values.
 
 <a name="bess.pb.PortInc()"/>
 ### PortInc()
-
+The PortInc module connects a physical or virtual port and releases
+packets from it. PortInc does not support multiqueueing.
+For details on how to configure PortInc using DPDK, virtual ports,
+or libpcap, see the sidebar in the wiki.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| port | [string](#string) | optional |  |
-| burst | [int64](#int64) | optional |  |
-| prefetch | [bool](#bool) | optional |  |
+| port | [string](#string) | optional | The portname to connect to. |
+| burst | [int64](#int64) | optional | The number of packets per batch to release. |
+| prefetch | [bool](#bool) | optional | Whether or not to prefetch packets from the port. |
 
 
 <a name="bess.pb.PortInc.SetBurst()"/>
@@ -616,22 +647,24 @@ The module PortInc has a function SetBurst that allows you to specify the maximu
 
 <a name="bess.pb.PortOut()"/>
 ### PortOut()
-
+The PortOut module connects to a physical or virtual port and pushes
+packets to it. For details on how to configure PortOut with DPDK,
+virtual ports, libpcap, etc, see the sidebar in the wiki.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| port | [string](#string) | optional |  |
+| port | [string](#string) | optional | The portname to connect to. |
 
 
 <a name="bess.pb.Queue()"/>
 ### Queue()
-
+The Queue module implements a simple packet queue.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
-| burst | [int64](#int64) | optional |  |
-| prefetch | [bool](#bool) | optional |  |
+| size | [uint64](#uint64) | optional | The maximum number of packets to store in the queue. |
+| burst | [int64](#int64) | optional | The maximum number of packets to release from the queue in one batch. |
+| prefetch | [bool](#bool) | optional | Whether or not to prefetch packet data for the next batch after releasing. SANGJIN WHAT IS THE PURPOSE OF THIS? |
 
 
 <a name="bess.pb.Queue.SetBurst()"/>
@@ -654,14 +687,17 @@ The module QueueInc has a function `setSize(...)` that allows specifying the siz
 
 <a name="bess.pb.QueueInc()"/>
 ### QueueInc()
-
+The QueueInc produces input packets from a physical or virtual port.
+Unlike PortInc, it supports multiqueue ports.
+For details on how to configure QueueInc with DPDK, virtualports,
+libpcap, etc, see the sidebar in the wiki.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| port | [string](#string) | optional |  |
-| qid | [uint64](#uint64) | optional |  |
-| burst | [int64](#int64) | optional |  |
-| prefetch | [bool](#bool) | optional |  |
+| port | [string](#string) | optional | The portname to connect to (read from). |
+| qid | [uint64](#uint64) | optional | The queue on that port to read from. |
+| burst | [int64](#int64) | optional | The maximum number of packets to release in a batch. |
+| prefetch | [bool](#bool) | optional | Ehrthrt ot not to prefetch packets from the port. |
 
 
 <a name="bess.pb.QueueInc.SetBurst()"/>
@@ -675,33 +711,38 @@ The module QueueInc has a function `setBurst(...)` that allows you to specify th
 
 <a name="bess.pb.QueueOut()"/>
 ### QueueOut()
-
+The QueueOut module releases packets to a physical or virtual port.
+Unlike PortOut, it supports multiqueue ports.
+For details on how to configure QueueOut with DPDK, virtualports,
+libpcap, etc, see the sidebar in the wiki.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| port | [string](#string) | optional |  |
-| qid | [uint64](#uint64) | optional |  |
+| port | [string](#string) | optional | The portname to connect to. |
+| qid | [uint64](#uint64) | optional | The queue on that port to write out to. |
 
 
 <a name="bess.pb.RandomUpdate()"/>
 ### RandomUpdate()
-
+The RandomUpdate module rewrites a random field in a packet with a random value
+between a specified min and max values.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [RandomUpdate().Field](#bess.pb.RandomUpdate().Field) | repeated |  |
+| fields | [RandomUpdate().Field](#bess.pb.RandomUpdate().Field) | repeated | A list of Random Update Fields. |
 
 
 <a name="bess.pb.RandomUpdate().Field"/>
 ### RandomUpdate().Field
-
+RandomUpdate's Field specifies where to rewrite, and what values to rewrite
+in each packet processed.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| offset | [int64](#int64) | optional |  |
-| size | [uint64](#uint64) | optional |  |
-| min | [uint64](#uint64) | optional |  |
-| max | [uint64](#uint64) | optional |  |
+| offset | [int64](#int64) | optional | Offset in bytes for where to rewrite. |
+| size | [uint64](#uint64) | optional | The number of bytes to write. |
+| min | [uint64](#uint64) | optional | The minimum value to insert into the packet. |
+| max | [uint64](#uint64) | optional | The maximum value to insert into the packet. |
 
 
 <a name="bess.pb.RandomUpdate.Clear()"/>
@@ -714,11 +755,13 @@ The function `clear()` for RandomUpdate takes no parameters and clears all state
 
 <a name="bess.pb.Rewrite()"/>
 ### Rewrite()
-
+The Rewrite module replaces an entire packet body with a packet "template"
+converting all packets that pass through ot ti compies of the of one of
+the templates.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| templates | [bytes](#bytes) | repeated |  |
+| templates | [bytes](#bytes) | repeated | A list of bytestrings representing packet templates. |
 
 
 <a name="bess.pb.Rewrite.Clear()"/>
@@ -731,57 +774,62 @@ The function `clear()` for Rewrite takes no parameters and clears all state in t
 
 <a name="bess.pb.RoundRobin()"/>
 ### RoundRobin()
-
+The RoundRobin module splits packets from one input gate across multiple output
+gates.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gates | [int64](#int64) | repeated |  |
-| mode | [string](#string) | optional |  |
+| gates | [int64](#int64) | repeated | A list of gate numbers to split packets across. |
+| mode | [string](#string) | optional | Whether to split across gate with every 'packet' or every 'batch'. |
 
 
 <a name="bess.pb.RoundRobin.SetGates()"/>
 ### RoundRobin.SetGates()
-
+The RoundRobin module has a function `setGates(...)` which changes
+the total number of gates in the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gates | [int64](#int64) | repeated |  |
+| gates | [int64](#int64) | repeated | A list of gate numbers to round-robin the traffic over. |
 
 
 <a name="bess.pb.RoundRobin.SetMode()"/>
 ### RoundRobin.SetMode()
-
+The RoundRobin module has a function `setMode(...)` which specifies whether
+to balance traffic across gates per-packet or per-batch.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| mode | [string](#string) | optional |  |
+| mode | [string](#string) | optional | whether to perform 'packet' or 'batch' round robin partitioning. |
 
 
 <a name="bess.pb.SetMetadata()"/>
 ### SetMetadata()
-
+The SetMetadata module adds metadata values to packets, which are not stored
+or sent out with packet data. For examples of SetMetadata use, see
+[`bess/bessctl/conf/attr_match.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/metadata/attr_match.bess)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| attrs | [SetMetadata().Attribute](#bess.pb.SetMetadata().Attribute) | repeated |  |
+| attrs | [SetMetadata().Attribute](#bess.pb.SetMetadata().Attribute) | repeated | A list of attributes to attach to the packet. |
 
 
 <a name="bess.pb.SetMetadata().Attribute"/>
 ### SetMetadata().Attribute
-
+SetMetadata Attribute describes a metadata attribute and value to attach to every packet.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| name | [string](#string) | optional |  |
-| size | [uint64](#uint64) | optional |  |
-| value_int | [uint64](#uint64) | optional |  |
-| value_bin | [bytes](#bytes) | optional |  |
-| offset | [int64](#int64) | optional |  |
+| name | [string](#string) | optional | The metadata attribute name. |
+| size | [uint64](#uint64) | optional | The size of values stored in this attribute. |
+| value_int | [uint64](#uint64) | optional | An integer value to store in the packet. |
+| value_bin | [bytes](#bytes) | optional | A binary value to store in the packet. |
+| offset | [int64](#int64) | optional | An index in the packet data to store copy into the metadata attribute. |
 
 
 <a name="bess.pb.Sink()"/>
 ### Sink()
-
+The sink module drops all packets that are sent to it.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -789,46 +837,53 @@ The function `clear()` for Rewrite takes no parameters and clears all state in t
 
 <a name="bess.pb.Source()"/>
 ### Source()
-
+The Source module generates packets with no payload contents.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| pkt_size | [uint64](#uint64) | optional |  |
-| burst | [uint64](#uint64) | optional |  |
+| pkt_size | [uint64](#uint64) | optional | The size of packet data to produce. |
+| burst | [uint64](#uint64) | optional | The number of packets to produce with every batch released. |
 
 
 <a name="bess.pb.Source.SetBurst()"/>
 ### Source.SetBurst()
-
+The Source module has a function `setBurst(...)` which
+specifies the maximum number of packets to release in a single packetbatch
+from the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [uint64](#uint64) | optional |  |
+| burst | [uint64](#uint64) | optional | The maximum number of packets to release in a packetbatch from the module. |
 
 
 <a name="bess.pb.Source.SetPktSize()"/>
 ### Source.SetPktSize()
-
+The Source module has a function `setPktSize(...)` which specifies the size
+of packets to be produced by the Source module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| pkt_size | [uint64](#uint64) | optional |  |
+| pkt_size | [uint64](#uint64) | optional | The size of the packets for Source to create. |
 
 
 <a name="bess.pb.Split()"/>
 ### Split()
-
+The Split module is a basic classifier which directs packets out a gate
+based on data in the packet (e.g., if the read in value is 3, the packet
+is directed out output gate 3).
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
-| name | [string](#string) | optional |  |
-| offset | [int64](#int64) | optional |  |
+| size | [uint64](#uint64) | optional | The size of the value to read |
+| name | [string](#string) | optional | The name of the metadata field to read. |
+| offset | [int64](#int64) | optional | The offset of the data field to read. |
 
 
 <a name="bess.pb.Timestamp()"/>
 ### Timestamp()
-
+The timestamp module takes no parameters. It inserts the current
+time in nanoseconds into the packet, to be used for latency measurements
+alongside the Measure module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -836,22 +891,22 @@ The function `clear()` for Rewrite takes no parameters and clears all state in t
 
 <a name="bess.pb.Update()"/>
 ### Update()
-
+The Update module rewrites a data field in a packet with a specific value.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [Update().Field](#bess.pb.Update().Field) | repeated |  |
+| fields | [Update().Field](#bess.pb.Update().Field) | repeated | A list of Update Fields. |
 
 
 <a name="bess.pb.Update().Field"/>
 ### Update().Field
-
+Update Field describes where in a packet to rewrite, and with what value.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| offset | [int64](#int64) | optional |  |
-| size | [uint64](#uint64) | optional |  |
-| value | [uint64](#uint64) | optional |  |
+| offset | [int64](#int64) | optional | The offset in the packet in bytes to rewrite at. |
+| size | [uint64](#uint64) | optional | The number of bytes to rewrite. |
+| value | [uint64](#uint64) | optional | The value to write into the packet. |
 
 
 <a name="bess.pb.Update.Clear()"/>
@@ -864,16 +919,17 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.UrlFilter()"/>
 ### UrlFilter()
-
+The URLFilter performs TCP reconstruction over a flow and blocks
+connections which mention a banned URL.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| blacklist | [UrlFilter().Url](#bess.pb.UrlFilter().Url) | repeated |  |
+| blacklist | [UrlFilter().Url](#bess.pb.UrlFilter().Url) | repeated | A list of Urls to block. |
 
 
 <a name="bess.pb.UrlFilter().Url"/>
 ### UrlFilter().Url
-
+A URL consists of a host and a path.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -883,7 +939,7 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.VLANPop()"/>
 ### VLANPop()
-
+VLANPop removes the VLAN tag.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -891,16 +947,16 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.VLANPush()"/>
 ### VLANPush()
-
+VLANPush appends a VLAN tag with a specified TCI value.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| tci | [uint64](#uint64) | optional |  |
+| tci | [uint64](#uint64) | optional | The TCI value to insert in the VLAN tag. |
 
 
 <a name="bess.pb.VLANSplit()"/>
 ### VLANSplit()
-
+Splits packets across output gates according to VLAN id (e.g., id 3 goes out gate 3.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -908,7 +964,7 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.VXLANDecap()"/>
 ### VXLANDecap()
-
+VXLANDecap module decapsulates a VXLAN header on a packet.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -916,31 +972,34 @@ The function `clear()` for Update takes no parameters and clears all state in th
 
 <a name="bess.pb.VXLANEncap()"/>
 ### VXLANEncap()
-
+VXLANEncap module wraps a packet in a VXLAN header with a specified destination port.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| dstport | [uint64](#uint64) | optional |  |
+| dstport | [uint64](#uint64) | optional | The destination UDP port |
 
 
 <a name="bess.pb.WildcardMatch()"/>
 ### WildcardMatch()
-
+The WildcardMatch module matches over multiple fields in a packet and
+pushes packets that do match out specified gate, and those that don't out a default
+gate. WildcardMatch is initialized wtih the fields it should inspect over,
+rules are added via the `add(...)` function.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [WildcardMatch().Field](#bess.pb.WildcardMatch().Field) | repeated |  |
+| fields | [WildcardMatch().Field](#bess.pb.WildcardMatch().Field) | repeated | A list of WildcardMatch fields. |
 
 
 <a name="bess.pb.WildcardMatch().Field"/>
 ### WildcardMatch().Field
-
+A field over which the WildcardMatch module should inspect.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional |  |
-| offset | [uint64](#uint64) | optional |  |
-| attribute | [string](#string) | optional |  |
+| size | [uint64](#uint64) | optional | The length in bytes of the field to inspect. |
+| offset | [uint64](#uint64) | optional | The field offset into the packet data. |
+| attribute | [string](#string) | optional | The metadata attribute to inspect. |
 
 
 <a name="bess.pb.WildcardMatch.Add()"/>
