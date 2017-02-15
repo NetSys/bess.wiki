@@ -1,96 +1,4 @@
-# Protocol Documentation
 <a name="top"/>
-
-## Table of Contents
-* [module_msg.proto](#module_msg.proto)
- * [ACL()](#bess.pb.ACL())
- * [ACL().Rule](#bess.pb.ACL().Rule)
- * [BPF()](#bess.pb.BPF())
- * [BPF().Filter](#bess.pb.BPF().Filter)
- * [BPF.Clear()](#bess.pb.BPF.Clear())
- * [Buffer()](#bess.pb.Buffer())
- * [Bypass()](#bess.pb.Bypass())
- * [Dump()](#bess.pb.Dump())
- * [EtherEncap()](#bess.pb.EtherEncap())
- * [ExactMatch()](#bess.pb.ExactMatch())
- * [ExactMatch().Field](#bess.pb.ExactMatch().Field)
- * [ExactMatch.Add()](#bess.pb.ExactMatch.Add())
- * [ExactMatch.Clear()](#bess.pb.ExactMatch.Clear())
- * [ExactMatch.Delete()](#bess.pb.ExactMatch.Delete())
- * [ExactMatch.SetDefaultGate()](#bess.pb.ExactMatch.SetDefaultGate())
- * [FlowGen()](#bess.pb.FlowGen())
- * [GenericDecap()](#bess.pb.GenericDecap())
- * [GenericEncap()](#bess.pb.GenericEncap())
- * [GenericEncap().Field](#bess.pb.GenericEncap().Field)
- * [HashLB()](#bess.pb.HashLB())
- * [HashLB.SetGates()](#bess.pb.HashLB.SetGates())
- * [HashLB.SetMode()](#bess.pb.HashLB.SetMode())
- * [IPEncap()](#bess.pb.IPEncap())
- * [IPLookup()](#bess.pb.IPLookup())
- * [IPLookup.Add()](#bess.pb.IPLookup.Add())
- * [IPLookup.Clear()](#bess.pb.IPLookup.Clear())
- * [L2Forward()](#bess.pb.L2Forward())
- * [L2Forward.Add()](#bess.pb.L2Forward.Add())
- * [L2Forward.Add().Entry](#bess.pb.L2Forward.Add().Entry)
- * [L2Forward.Delete()](#bess.pb.L2Forward.Delete())
- * [L2Forward.Lookup()](#bess.pb.L2Forward.Lookup())
- * [L2Forward.LookupResponse](#bess.pb.L2Forward.LookupResponse)
- * [L2Forward.Populate()](#bess.pb.L2Forward.Populate())
- * [L2Forward.SetDefaultGate()](#bess.pb.L2Forward.SetDefaultGate())
- * [MACSwap()](#bess.pb.MACSwap())
- * [Measure()](#bess.pb.Measure())
- * [Measure.GetSummary()](#bess.pb.Measure.GetSummary())
- * [Measure.GetSummaryResponse](#bess.pb.Measure.GetSummaryResponse)
- * [Merge()](#bess.pb.Merge())
- * [MetadataTest()](#bess.pb.MetadataTest())
- * [MetadataTest().ReadEntry](#bess.pb.MetadataTest().ReadEntry)
- * [MetadataTest().UpdateEntry](#bess.pb.MetadataTest().UpdateEntry)
- * [MetadataTest().WriteEntry](#bess.pb.MetadataTest().WriteEntry)
- * [NAT()](#bess.pb.NAT())
- * [NAT().Rule](#bess.pb.NAT().Rule)
- * [NoOp()](#bess.pb.NoOp())
- * [PortInc()](#bess.pb.PortInc())
- * [PortInc.SetBurst()](#bess.pb.PortInc.SetBurst())
- * [PortOut()](#bess.pb.PortOut())
- * [Queue()](#bess.pb.Queue())
- * [Queue.SetBurst()](#bess.pb.Queue.SetBurst())
- * [Queue.SetSize()](#bess.pb.Queue.SetSize())
- * [QueueInc()](#bess.pb.QueueInc())
- * [QueueInc.SetBurst()](#bess.pb.QueueInc.SetBurst())
- * [QueueOut()](#bess.pb.QueueOut())
- * [RandomUpdate()](#bess.pb.RandomUpdate())
- * [RandomUpdate().Field](#bess.pb.RandomUpdate().Field)
- * [RandomUpdate.Clear()](#bess.pb.RandomUpdate.Clear())
- * [Rewrite()](#bess.pb.Rewrite())
- * [Rewrite.Clear()](#bess.pb.Rewrite.Clear())
- * [RoundRobin()](#bess.pb.RoundRobin())
- * [RoundRobin.SetGates()](#bess.pb.RoundRobin.SetGates())
- * [RoundRobin.SetMode()](#bess.pb.RoundRobin.SetMode())
- * [SetMetadata()](#bess.pb.SetMetadata())
- * [SetMetadata().Attribute](#bess.pb.SetMetadata().Attribute)
- * [Sink()](#bess.pb.Sink())
- * [Source()](#bess.pb.Source())
- * [Source.SetBurst()](#bess.pb.Source.SetBurst())
- * [Source.SetPktSize()](#bess.pb.Source.SetPktSize())
- * [Split()](#bess.pb.Split())
- * [Timestamp()](#bess.pb.Timestamp())
- * [Update()](#bess.pb.Update())
- * [Update().Field](#bess.pb.Update().Field)
- * [Update.Clear()](#bess.pb.Update.Clear())
- * [UrlFilter()](#bess.pb.UrlFilter())
- * [UrlFilter().Url](#bess.pb.UrlFilter().Url)
- * [VLANPop()](#bess.pb.VLANPop())
- * [VLANPush()](#bess.pb.VLANPush())
- * [VLANSplit()](#bess.pb.VLANSplit())
- * [VXLANDecap()](#bess.pb.VXLANDecap())
- * [VXLANEncap()](#bess.pb.VXLANEncap())
- * [WildcardMatch()](#bess.pb.WildcardMatch())
- * [WildcardMatch().Field](#bess.pb.WildcardMatch().Field)
- * [WildcardMatch.Add()](#bess.pb.WildcardMatch.Add())
- * [WildcardMatch.Clear()](#bess.pb.WildcardMatch.Clear())
- * [WildcardMatch.Delete()](#bess.pb.WildcardMatch.Delete())
- * [WildcardMatch.SetDefaultGate()](#bess.pb.WildcardMatch.SetDefaultGate())
-* [Scalar Value Types](#scalar-value-types)
 
 <a name="module_msg.proto"/>
 <p align="right"><a href="#top">Top</a></p>
@@ -151,8 +59,6 @@ Example in bessctl:
     filter.clear()
 This command removes all filters from the module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Buffer()"/>
@@ -161,16 +67,12 @@ The Buffer module takes no parameters to initialize (ie, `Buffer()` is sufficien
 Buffer accepts packets and stores them; it may forard them to the next module only after it has
 received enough packets to fill an entire PacketBatch.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Bypass()"/>
 ### Bypass()
 The Bypass module bypasses packets without any processing. It requires no parameters to initialize. Bypass is useful primarily for testing and performance evaluation.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Dump()"/>
@@ -188,8 +90,6 @@ The EtherEncap module wraps packets in an Ethernet header, but it takes no param
 For example: `SetMetadata('dst_mac', 11:22:33:44:55) -> EtherEncap()`
 This is useful when upstream modules wish to assign a MAC address to a packet, e.g., due to an ARP request.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.ExactMatch()"/>
@@ -238,8 +138,6 @@ Example use: `add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)`
 The ExactMatch module has a command `clear()` which takes no parameters.
 This command removes all rules from the ExactMatch module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.ExactMatch.Delete()"/>
@@ -365,8 +263,6 @@ Encapsulates a packet with an IP header, where IP src, dst, and proto are filled
 by metadata values carried with the packet. Metadata values must include:
 ip_src, ip_dst, ip_proto, ip_nexthop, and ether_type.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.IPLookup()"/>
@@ -374,8 +270,6 @@ ip_src, ip_dst, ip_proto, ip_nexthop, and ether_type.
 An IPLookup module perfroms LPM lookups over a packet destination.
 To add rules to the IPLookup table, use `IPLookup.add()`
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.IPLookup.Add()"/>
@@ -398,8 +292,6 @@ The IPLookup module has a command `clear()` which takes no parameters.
 This function removes all rules in the IPLookup table.
 Example use in bessctl: `myiplookuptable.clear()`
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.L2Forward()"/>
@@ -499,8 +391,6 @@ to direct unmatched traffic to.
 The MACSwap module takes no arguments. It swaps the src/destination MAC addresses
 within a packet.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Measure()"/>
@@ -520,8 +410,6 @@ An example of the Measure module in use is in [`bess/bessctl/conf/perftest/laten
 This function requests a summary of the statistics stored in the Measure module.
 It takes no parameters and returns a GetSummaryResponse.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Measure.GetSummaryResponse"/>
@@ -547,8 +435,6 @@ values.
 The merge module takes no parameters. It has multiple input gates,
 and passes out all packets from a single output gate.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.MetadataTest()"/>
@@ -618,8 +504,6 @@ of NAT in use, see [`bess/bessctl/conf/samples/nat.bess`](https://github.com/Net
 ### NoOp()
 This module is used for testing purposes.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.PortInc()"/>
@@ -749,8 +633,6 @@ in each packet processed.
 ### RandomUpdate.Clear()
 The function `clear()` for RandomUpdate takes no parameters and clears all state in the module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Rewrite()"/>
@@ -768,8 +650,6 @@ the templates.
 ### Rewrite.Clear()
 The function `clear()` for Rewrite takes no parameters and clears all state in the module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.RoundRobin()"/>
@@ -831,8 +711,6 @@ SetMetadata Attribute describes a metadata attribute and value to attach to ever
 ### Sink()
 The sink module drops all packets that are sent to it.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Source()"/>
@@ -885,8 +763,6 @@ The timestamp module takes no parameters. It inserts the current
 time in nanoseconds into the packet, to be used for latency measurements
 alongside the Measure module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.Update()"/>
@@ -913,8 +789,6 @@ Update Field describes where in a packet to rewrite, and with what value.
 ### Update.Clear()
 The function `clear()` for Update takes no parameters and clears all state in the module.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.UrlFilter()"/>
@@ -941,8 +815,6 @@ A URL consists of a host and a path.
 ### VLANPop()
 VLANPop removes the VLAN tag.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.VLANPush()"/>
@@ -958,16 +830,12 @@ VLANPush appends a VLAN tag with a specified TCI value.
 ### VLANSplit()
 Splits packets across output gates according to VLAN id (e.g., id 3 goes out gate 3.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.VXLANDecap()"/>
 ### VXLANDecap()
 VXLANDecap module decapsulates a VXLAN header on a packet.
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.VXLANEncap()"/>
@@ -1019,8 +887,6 @@ The module WildcardMatch has a command `add(...)` which inserts a new rule into 
 The function `clear()` for WildcardMatch takes no parameters, it clears
 all state in the WildcardMatch module (is equivalent to calling delete for all rules)
 
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
 
 
 <a name="bess.pb.WildcardMatch.Delete()"/>
