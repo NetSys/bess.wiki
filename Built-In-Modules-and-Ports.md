@@ -28,15 +28,18 @@ One ACL rule is represented by the following 6-tuple.
 | ----- | ---- | ----- | ----------- |
 | src_ip | [string](#string) | optional | Source IP block in CIDR. Wildcard if "". |
 | dst_ip | [string](#string) | optional | Destination IP block in CIDR. Wildcard if "". |
-| src_port | [uint32](#uint32) | optional | Source port: 80. Wildcard if 0. |
-| dst_port | [uint32](#uint32) | optional | Destination port. Wildcard if 0. |
+| src_port | [uint32](#uint32) | optional | TCP/UDP source port. Wildcard if 0. |
+| dst_port | [uint32](#uint32) | optional | TCP/UDP Destination port. Wildcard if 0. |
 | established | [bool](#bool) | optional | Not implemented |
 | drop | [bool](#bool) | optional | Drop matched packets if true. |
 
 
 <a name="bess.pb.BPF()"/>
 ### BPF()
-The BPF module is an access control module that selects packets based on whether they match a BPF rule.
+The BPF module is an access control module that sends packets our on a particular gate based on whether they match a BPF filter.
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -49,7 +52,7 @@ One BPF filter is represented by the following 3-tuple.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| priority | [int64](#int64) | optional | The prioirty level for this rule. If a packet matches multiple rules, it will be forwarded out the gate with the highest priority. |
+| priority | [int64](#int64) | optional | The priority level for this rule. If a packet matches multiple rules, it will be forwarded out the gate with the highest priority. If a packet matches multiple rules with the same priority, the behavior is undefined. |
 | filter | [string](#string) | optional | The actual BPF string. |
 | gate | [int64](#int64) | optional | What gate to forward packets that match this BPF to. |
 
@@ -57,9 +60,6 @@ One BPF filter is represented by the following 3-tuple.
 <a name="bess.pb.BPF.Clear()"/>
 ### BPF.Clear()
 The BPF module has a command `clear()` that takes no parameters.
-Example in bessctl:
-    filter::BPF("src port 80")
-    filter.clear()
 This command removes all filters from the module.
 
 
@@ -70,17 +70,26 @@ The Buffer module takes no parameters to initialize (ie, `Buffer()` is sufficien
 Buffer accepts packets and stores them; it may forard them to the next module only after it has
 received enough packets to fill an entire PacketBatch.
 
+__Input Gates__: 1
+__Output Gates__: 1
+
 
 
 <a name="bess.pb.Bypass()"/>
 ### Bypass()
-The Bypass module bypasses packets without any processing. It requires no parameters to initialize. Bypass is useful primarily for testing and performance evaluation.
+The Bypass module forwards packets without any processing. It requires no parameters to initialize. Bypass is useful primarily for testing and performance evaluation.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 
 
 <a name="bess.pb.Dump()"/>
 ### Dump()
 The Dump module blindly forwards packets without modifying them. It periodically samples a packet and prints out out to the BESS log (by default stored in `/tmp/bessd.INFO`).
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -89,19 +98,25 @@ The Dump module blindly forwards packets without modifying them. It periodically
 
 <a name="bess.pb.EtherEncap()"/>
 ### EtherEncap()
-The EtherEncap module wraps packets in an Ethernet header, but it takes no parameters. Instead, Ethernet source, destination, and type are pulled from a packet's metadata.
+The EtherEncap module wraps packets in an Ethernet header, but it takes no parameters. Instead, Ethernet source, destination, and type are pulled from a packet's metadata attributes.
 For example: `SetMetadata('dst_mac', 11:22:33:44:55) -> EtherEncap()`
 This is useful when upstream modules wish to assign a MAC address to a packet, e.g., due to an ARP request.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 
 
 <a name="bess.pb.ExactMatch()"/>
 ### ExactMatch()
 The ExactMatch module splits packets along output gates according to exact match values in arbitrary packet fields.
-As parameters, you must specify which fields in the packet to match over. You can add rules using the function `ExactMatch.add(...)`
-Fields may be stored either in the packet data or the packet metadata.
+To instantiate an ExactMatch module, you must specify which fields in the packet to match over. You can add rules using the function `ExactMatch.add(...)`
+Fields may be stored either in the packet data or its metadata attributes.
 An example script using the ExactMatch code is found
 in [`bess/bessctl/conf/samples/exactmatch.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/exactmatch.bess).
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -110,14 +125,14 @@ in [`bess/bessctl/conf/samples/exactmatch.bess`](https://github.com/NetSys/bess/
 
 <a name="bess.pb.ExactMatch().Field"/>
 ### ExactMatch().Field
-An ExactMatch Field specifies a field over which to check for ExactMatch rules.
+An ExactMatch Field specifies a field over which to check for ExactMatch rules. Field may be in EITHER the packet's data OR it's metadata attributes.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length, in bytes, of the field to inspect. |
 | mask | [uint64](#uint64) | optional | A bitmask over the field to specify which bits to inspect (default 0xff). |
-| name | [string](#string) | optional | Metadata attribute name. |
-| offset | [int64](#int64) | optional | The offset, in bytes, from the start of the packet that the field resides in. |
+| name | [string](#string) | optional | Metadata attribute name, if field resides in metadata. |
+| offset | [int64](#int64) | optional | The offset, in bytes, from the start of the packet that the field resides in (if field resides in packet data).. |
 
 
 <a name="bess.pb.ExactMatch.Add()"/>
@@ -166,9 +181,12 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 
 <a name="bess.pb.FlowGen()"/>
 ### FlowGen()
-The FlowGen module generates TCP flows of packets with correct SYN/FIN flags and sequence numbers.
+The FlowGen module generates simulated TCP flows of packets with correct SYN/FIN flags and sequence numbers.
 This module is useful for testing, e.g., a NAT module or other flow-aware code.
-Flow data is generated off a base, "template" packet by modifying the IP src/dst and TCP src/dst. By default, only the ports are changed and will be modified by incrementing the template ports by up to 2000 more than the template values.
+Packets are generated off a base, "template" packet by modifying the IP src/dst and TCP src/dst. By default, only the ports are changed and will be modified by incrementing the template ports by up to 2000 more than the template values.
+
+__Input Gates__: 0
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -188,6 +206,9 @@ Flow data is generated off a base, "template" packet by modifying the IP src/dst
 <a name="bess.pb.GenericDecap()"/>
 ### GenericDecap()
 The GenericDecap module strips off the first few bytes of data from a packet.
+
+__Input Gates__: 1
+__Ouptut Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -209,6 +230,10 @@ will prepend a 8-byte header:
    de ad be ef <xx> <xx> 12 34
 where the 2-byte <xx> <xx> comes from the value of metadata arribute 'foo'
 for each packet.
+An example script using GenericEncap is in [`bess/bessctl/conf/samples/generic_encap.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/generic_encap.bess).
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -222,7 +247,7 @@ A GenericEncap field represents one field in the new packet header.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length of the field. |
-| attr_name | [string](#string) | optional | The metadata name to pull the field value from |
+| attr_name | [string](#string) | optional | The metadata attribute name to pull the field value from |
 | value | [uint64](#uint64) | optional | Or, the fixed value to insert into the packet. |
 
 
@@ -230,6 +255,9 @@ A GenericEncap field represents one field in the new packet header.
 ### HashLB()
 The HashLB module partitions packets between output gates according to either
 a hash over their MAC src/dst (mode=l2), their IP src/dst (mode=l3), or the full IP/TCP 5-tuple (mode=l4).
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -262,16 +290,23 @@ Example use in bessctl: `lb.setMode('l2')`
 
 <a name="bess.pb.IPEncap()"/>
 ### IPEncap()
-Encapsulates a packet with an IP header, where IP src, dst, and proto are filled in 
-by metadata values carried with the packet. Metadata values must include:
+Encapsulates a packet with an IP header, where IP src, dst, and proto are filled in
+by metadata values carried with the packet. Metadata attributes must include:
 ip_src, ip_dst, ip_proto, ip_nexthop, and ether_type.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 
 
 <a name="bess.pb.IPLookup()"/>
 ### IPLookup()
 An IPLookup module perfroms LPM lookups over a packet destination.
+IPLookup takes no parameters to instantiate.
 To add rules to the IPLookup table, use `IPLookup.add()`
+
+__Input Gates__: 1
+__Output Gates__: many (configurable, depending on rule values)
 
 
 
@@ -299,9 +334,13 @@ Example use in bessctl: `myiplookuptable.clear()`
 
 <a name="bess.pb.L2Forward()"/>
 ### L2Forward()
-An L2Forward module forwards packets according to fixed routes specified.
-Note that this is __not__ a learning switch -- forwards according to fixed
+An L2Forward module forwards packets to an output gate according to exact-match rules over
+an Ethernet destination.
+Note that this is _not_ a learning switch -- forwards according to fixed
 routes specified by `add(..)`.
+
+__Input Gates__: 1
+__Ouput Gates__: many (configurable, depending on rules)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -317,7 +356,7 @@ MAC address and which gate the L2Forward module should direct it out of.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| entries | [L2Forward.Add().Entry](#bess.pb.L2Forward.Add().Entry) | repeated |  |
+| entries | [L2Forward.Add().Entry](#bess.pb.L2Forward.Add().Entry) | repeated | A list of L2Forward entries. |
 
 
 <a name="bess.pb.L2Forward.Add().Entry"/>
@@ -386,13 +425,16 @@ to direct unmatched traffic to.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gate | [int64](#int64) | optional |  |
+| gate | [int64](#int64) | optional | The default gate to forward traffic which matches no entry to. |
 
 
 <a name="bess.pb.MACSwap()"/>
 ### MACSwap()
 The MACSwap module takes no arguments. It swaps the src/destination MAC addresses
 within a packet.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 
 
@@ -402,6 +444,9 @@ The measure module tracks latencies, packets per second, and other statistics.
 It should be paired with a Timestamp module, which attaches a timestamp to packets.
 The measure module will log how long (in nanoseconds) it has been for each packet it received since it was timsestamped.
 An example of the Measure module in use is in [`bess/bessctl/conf/perftest/latency/bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/latency.bess).
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -437,6 +482,9 @@ values.
 ### Merge()
 The merge module takes no parameters. It has multiple input gates,
 and passes out all packets from a single output gate.
+
+__Input Gates__: many (configurable)
+__Output Gates__: 1
 
 
 
@@ -488,6 +536,9 @@ for a specified internal prefix with IPs according to a specified
 external prefix. To see an example
 of NAT in use, see [`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
 
+__Input Gates__: 1
+__Output Gates__: 1
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | rules | [NAT().Rule](#bess.pb.NAT().Rule) | repeated | A list of rules for rewriting |
@@ -516,6 +567,9 @@ packets from it. PortInc does not support multiqueueing.
 For details on how to configure PortInc using DPDK, virtual ports,
 or libpcap, see the sidebar in the wiki.
 
+__Input Gates__: 0
+__Output Gates__: 1
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to. |
@@ -538,6 +592,9 @@ The PortOut module connects to a physical or virtual port and pushes
 packets to it. For details on how to configure PortOut with DPDK,
 virtual ports, libpcap, etc, see the sidebar in the wiki.
 
+__Input Gates__: 1
+__Output Gates__: 0
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to. |
@@ -546,6 +603,9 @@ virtual ports, libpcap, etc, see the sidebar in the wiki.
 <a name="bess.pb.Queue()"/>
 ### Queue()
 The Queue module implements a simple packet queue.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -579,6 +639,9 @@ Unlike PortInc, it supports multiqueue ports.
 For details on how to configure QueueInc with DPDK, virtualports,
 libpcap, etc, see the sidebar in the wiki.
 
+__Input Gates__: 0
+__Output Gates__: 1
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to (read from). |
@@ -603,6 +666,9 @@ Unlike PortOut, it supports multiqueue ports.
 For details on how to configure QueueOut with DPDK, virtualports,
 libpcap, etc, see the sidebar in the wiki.
 
+__Input Gates__: 1
+__Output Gates__: 0
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to. |
@@ -613,6 +679,9 @@ libpcap, etc, see the sidebar in the wiki.
 ### RandomUpdate()
 The RandomUpdate module rewrites a random field in a packet with a random value
 between a specified min and max values.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -641,8 +710,11 @@ The function `clear()` for RandomUpdate takes no parameters and clears all state
 <a name="bess.pb.Rewrite()"/>
 ### Rewrite()
 The Rewrite module replaces an entire packet body with a packet "template"
-converting all packets that pass through ot ti compies of the of one of
+converting all packets that pass through to copies of the of one of
 the templates.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -671,6 +743,9 @@ gates.
 The RoundRobin module has a function `setGates(...)` which changes
 the total number of gates in the module.
 
+__Input Gates__: 1
+__Output Gates__: many (configurable)
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gates | [int64](#int64) | repeated | A list of gate numbers to round-robin the traffic over. |
@@ -688,9 +763,12 @@ to balance traffic across gates per-packet or per-batch.
 
 <a name="bess.pb.SetMetadata()"/>
 ### SetMetadata()
-The SetMetadata module adds metadata values to packets, which are not stored
+The SetMetadata module adds metadata attributes to packets, which are not stored
 or sent out with packet data. For examples of SetMetadata use, see
 [`bess/bessctl/conf/attr_match.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/metadata/attr_match.bess)
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -714,6 +792,9 @@ SetMetadata Attribute describes a metadata attribute and value to attach to ever
 ### Sink()
 The sink module drops all packets that are sent to it.
 
+__Input Gates__: 1
+__Output Gates__: 0
+
 
 
 <a name="bess.pb.Source()"/>
@@ -731,6 +812,9 @@ The Source module generates packets with no payload contents.
 The Source module has a function `setBurst(...)` which
 specifies the maximum number of packets to release in a single packetbatch
 from the module.
+
+__Input Gates__: 0
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -753,9 +837,12 @@ The Split module is a basic classifier which directs packets out a gate
 based on data in the packet (e.g., if the read in value is 3, the packet
 is directed out output gate 3).
 
+__Input Gates__: 1
+__Output Gates__: many (up to 2^(size * 8))
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional | The size of the value to read |
+| size | [uint64](#uint64) | optional | The size of the value to read in bytes |
 | name | [string](#string) | optional | The name of the metadata field to read. |
 | offset | [int64](#int64) | optional | The offset of the data field to read. |
 
@@ -766,11 +853,17 @@ The timestamp module takes no parameters. It inserts the current
 time in nanoseconds into the packet, to be used for latency measurements
 alongside the Measure module.
 
+__Input Gates__: 1
+__Output Gates__: 1
+
 
 
 <a name="bess.pb.Update()"/>
 ### Update()
-The Update module rewrites a data field in a packet with a specific value.
+The Update module rewrites a field in a packet's data with a specific value.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -779,7 +872,7 @@ The Update module rewrites a data field in a packet with a specific value.
 
 <a name="bess.pb.Update().Field"/>
 ### Update().Field
-Update Field describes where in a packet to rewrite, and with what value.
+Update Field describes where in a packet's data to rewrite, and with what value.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -798,6 +891,9 @@ The function `clear()` for Update takes no parameters and clears all state in th
 ### UrlFilter()
 The URLFilter performs TCP reconstruction over a flow and blocks
 connections which mention a banned URL.
+
+__Input Gates__: 1
+__Output Gates__: 2
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -818,11 +914,17 @@ A URL consists of a host and a path.
 ### VLANPop()
 VLANPop removes the VLAN tag.
 
+__Input Gates__: 1
+__Output Gates__: 1
+
 
 
 <a name="bess.pb.VLANPush()"/>
 ### VLANPush()
 VLANPush appends a VLAN tag with a specified TCI value.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -833,17 +935,26 @@ VLANPush appends a VLAN tag with a specified TCI value.
 ### VLANSplit()
 Splits packets across output gates according to VLAN id (e.g., id 3 goes out gate 3.
 
+__Input Gates__: 1
+__Output Gates__: many
+
 
 
 <a name="bess.pb.VXLANDecap()"/>
 ### VXLANDecap()
 VXLANDecap module decapsulates a VXLAN header on a packet.
 
+__Input Gates__: 1
+__Output Gates__: 1
+
 
 
 <a name="bess.pb.VXLANEncap()"/>
 ### VXLANEncap()
 VXLANEncap module wraps a packet in a VXLAN header with a specified destination port.
+
+__Input Gates__: 1
+__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -856,6 +967,10 @@ The WildcardMatch module matches over multiple fields in a packet and
 pushes packets that do match out specified gate, and those that don't out a default
 gate. WildcardMatch is initialized wtih the fields it should inspect over,
 rules are added via the `add(...)` function.
+An example of WildcardMatch is in [`bess/bessctl/conf/samples/wildcardmatch.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/wildcardmatch.bess)
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -869,8 +984,8 @@ A field over which the WildcardMatch module should inspect.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length in bytes of the field to inspect. |
-| offset | [uint64](#uint64) | optional | The field offset into the packet data. |
-| attribute | [string](#string) | optional | The metadata attribute to inspect. |
+| offset | [uint64](#uint64) | optional | The field offset into the packet data, if the field lies in the packet itself. |
+| attribute | [string](#string) | optional | The metadata attribute to inspect, if the field is a metadata attribute. |
 
 
 <a name="bess.pb.WildcardMatch.Add()"/>
