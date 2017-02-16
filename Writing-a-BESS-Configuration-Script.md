@@ -1,4 +1,4 @@
-Once you know how to use bessctl, you know how to interact with BESS. So far, you've configured BESS by telling it to load some built-in BESS sample scripts. This page will tell you how to write your own configuration scripts.
+If you've reached this page, we suspect you've read the [BESS Overview](BESS Overview) and [Setting Up and Compiling BESS](Setting Up and Compiling BESS). So far, you've configured BESS by telling it to load some built-in BESS sample scripts. This page will tell you how to write your own configuration scripts.
 
 # Looking Inside a Script
 
