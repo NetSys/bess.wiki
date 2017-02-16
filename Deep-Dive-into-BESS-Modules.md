@@ -16,7 +16,7 @@ We will informally use the term "module" to represent either class or instance, 
 
 The packet processing pipeline is represented as a dataflow graph that consists of module instances. Packets *flow* over the dataflow graph. Along the path, each module performs some operations on the packets.
 
-![Packet flow over pipeline](images/pipeline.png)
+![Packet flow over pipeline](img/pipeline.png)
 
 From an individual module's viewpoint, packet processing happens in three simple steps: input, process, and output.
 
@@ -47,7 +47,7 @@ Internally, the "flow" of a packet batch is implemented as nested function calls
 
 While we have omitted some details so far, in the datapath pipeline modules are not connected directly. Instead, a module instance has a set of input gates and output gates, and module connections are made via these gates. Two modules X and Y are connected with a connection between an output gate of X and an input gate of Y, as depicted below:
 
-![Module gates](images/gates.png)
+![Module gates](img/gates.png)
 
 In the figure input gates are colored green, and output gates are colored orange. For example, module A has one input and output gate for each. Its output gate is connected to the second (from the top) input gate of C, i.e., packets processed by A will be passed to module C via its second input gate. There are a few rules in how the gates are connected.
 
