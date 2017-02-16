@@ -58,6 +58,14 @@ All of this magic glue between your Python script and the actual, running C++ co
 
 # Writing a new script
 
+To start your first script, `cd` into `bess/bessctl/conf/`. You can create any file in the `conf/` directory (or subdirectories of `conf/` for it to show up in bessctl. Let's create a file in `conf/` called my_script.bess.
+
+    touch my_script.bess
+    cat >my_script.bess
+    > Source() -> Sink()
+    Ctrl^C
+
+Ta-da! You have created your simplest, easiest BESS script. It creates a Source module and connects it to a Sink module -- that is, it creates packets and then immediately destroys them. How boring. 
 ## Using modules with multiple gates
 
 ## Calling a function on a module
