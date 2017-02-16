@@ -62,5 +62,7 @@ All of this magic glue between your Python script and the actual, running C++ co
 
 ## Calling a function on a module
 
+## Metadata attributes vs. Packet Data
+
 ## Configuring the BESS scheduler
  
