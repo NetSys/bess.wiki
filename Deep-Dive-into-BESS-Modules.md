@@ -38,7 +38,7 @@ Once a module takes packets from upstream, the module takes over the "ownership"
 
 Internally, the "flow" of a packet batch is implemented as nested function calls, which consist of virtual functions ([`process_batch()`](writing_modules.md)) defined by each module. The packet flow in the above figure occurs with the following function call graph (assuming D does not send the packets to a downstream module).
 
-![Packet flow over pipeline](images/callstack.png)
+![Packet flow over pipeline](img/callstack.png)
 
 > NOTE: The dataflow graph may contain a cycle. The BESS framework does not enforce the graph to be a directed acyclic graph (DAG), since there may be legitimate cases where cycles are necessary. It is controller's responsibility to avoid potential infinite loops, which will cause stack overflow.
 
