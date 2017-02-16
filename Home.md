@@ -9,7 +9,8 @@ If you are new to BESS, we recommend you start here:
 
 Moving in to advanced territory:
 
-1. Write your own module
-2. The BESS Scheduler
-3. BESS Performance Tuning
-4. Digging in to the BESS Codebase
+1. [Deep Dive into BESS Modules](Deep-Dive-into-BESS-Modules)
+2. Write your own module
+3. The BESS Scheduler
+4. BESS Performance Tuning
+5. Digging in to the BESS Codebase
