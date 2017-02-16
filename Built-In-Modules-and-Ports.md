@@ -1,4 +1,6 @@
 <a name="top"/>
+__This text is auto-generated from comments in the module code. To edit the contents of this page, please edit the comments in `bess/protobuf` in the main BESS repository.__
+
 
 <a name="module_msg.proto"/>
 <p align="right"><a href="#top">Top</a></p>
