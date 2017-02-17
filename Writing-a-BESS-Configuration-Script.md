@@ -94,9 +94,35 @@ Okay! So far, you have written a new script, used some parameters to configure t
 
 ## Using modules with multiple gates 
 
+We discussed in the [BESS Overview](BESS Overview) how modules have gates that accept and receive packets. 
+* Source and Flowgen have no input gates and one output gates.
+* Sink has one input gate and no output gates.
+* Dump has one input gate and one output gate.
 
+Some modules have more than one input gate or output gates. When this happens, we specify the gates by number. For example, the RoundRobin module can divide packets that come in on one input gate and release them over multiple output gates. Going back to our FlowGen example:
+
+    rr:RoundRobin(gates=[0,1]) #create a RoundRobin with two gates
+    FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
+    rr[0] -> Sink()
+    rr[1] -> Sink()
+
+If you run this new script, you will see that half the packets go out over port 0, and half the packets go out over port 1. 
+
+The same syntax works for input ports. The Merge module is just like RoundRobin, only backwards: it takes in packets over multiple input ports and pushes them out over a single output port, e.g.
+
+    m::Merge() 
+    Source() -> [0]Merge
+    Source() -> [1]Merge
+    Merge -> Sink()
 
 ## Calling a function on a module
+
+Some modules have functions, which let you update properties of the module after you have initialized them. Let's say we wanted to replace our RoundRobin module with a module that sends packets with even-numbered source addresses out one port, and with odd-numbered source addresses out another port.
+
+    em:ExactMatch(size=1, mask=0x1, offset=() #create a RoundRobin with two gates
+    FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
+    em[0] -> Sink()
+    em[1] -> Sink()
 
 ## Metadata attributes vs. Packet Data 
 
