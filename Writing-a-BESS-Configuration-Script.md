@@ -132,4 +132,16 @@ Here we used the `add(...)` function from ExactMatch to provide additional infor
 
 ## Metadata attributes vs. Packet Data 
 
+Many modules read or write to _Packet Data_ -- e.g., data in the IP header, TCP header, packet payload, etc. 
+BESS also allows you to attach to packets _metadata attributes_ -- these are pieces of data that are not actually part of the packet (if you push the packet out to the network, these values are deleted) but carried with the packet so long as they stay inside BESS. 
+
+Some modules expect to read or write from these _metadata attributes_. For example the EtherEncap module takes in an IP packet with Ethernet addresses stored in its metadata, and creates an Ethernet header in the packet data using these addresses from the metadata, like this example from `bess/bessctl/conf/samples/vxlan.bess`:
+
+    ...
+    -> SetMetadata(attrs=
+            [{'name': 'ether_src', 'size': 6, 'value_bin': '\x02\x01\x02\x03\x04\x05'},
+             {'name': 'ether_dst', 'size': 6, 'value_bin': '\x02\x0a\x0b\x0c\x0d\x0e'}]) \
+    -> EtherEncap()  \
+    -> ...
+
 ## Check out some more examples for fun
