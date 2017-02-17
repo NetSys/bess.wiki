@@ -68,12 +68,12 @@ Now that you have configured your network interface to use the DPDK driver, BESS
 
 This tells BESS to create a port connecting to the first of your network interfaces, and create two input and output queues on it. You can read in packets from this port, just like from Source or Flowgen, with
 
-   input0::QueueIn(port=myport, qid=0) #This module will read from myport on queue 0
-   input1::QueueIn(port=myport, qid=1) #This module will read from myport on queue 1
+    input0::QueueIn(port=myport, qid=0) #This module will read from myport on queue 0
+    input1::QueueIn(port=myport, qid=1) #This module will read from myport on queue 1
 
 You can write out packets to this port just like Sink() with
 
-   output0::QueueOut(port=myport, qid=0) #This module will write to myport on queue 0
-   output1::QueueOut(port=myport, qid=1) #This module will write to myport on queue 1   
+    output0::QueueOut(port=myport, qid=0) #This module will write to myport on queue 0
+    output1::QueueOut(port=myport, qid=1) #This module will write to myport on queue 1   
 
 
