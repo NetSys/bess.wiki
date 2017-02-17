@@ -2,9 +2,11 @@ If you are walking through the Intro to BESS, you have just [written your first 
 
 Working with Ports operates in two stages. You create a port in your configuration script, and then you create a module to read or write to that port. The modules that connect to ports are PortInc, PortOut, QueueInc, and QueueOut. We will show you how to use them in the following examples.
 
-# Connecting to a Network Interface using DPDK
+# Connecting BESS to a Network Interface using DPDK
 
-BESS utilizes DPDK Poll-Mode Drivers (PMDs) to perform high-performance packet I/O with direct hardware NIC access. To use PMDs, first you need to unbind network interfaces from Linux kernel device drivers, then bind them to a [special module](http://dpdk.org/doc/guides/linux_gsg/build_dpdk.html?highlight=uio_pci_generic#loading-modules-to-enable-userspace-io-for-dpdk) (`uio_pci_generic`, `vfio-pci`, or `igb_uio`) to enable user-space I/O.
+BESS utilizes DPDK Poll-Mode Drivers (PMDs) to perform high-performance packet I/O with direct hardware NIC access. To use PMDs, first you need to unbind network interfaces from Linux kernel device drivers, then bind them to a [special module](http://dpdk.org/doc/guides/linux_gsg/build_dpdk.html?highlight=uio_pci_generic#loading-modules-to-enable-userspace-io-for-dpdk) (`uio_pci_generic`, `vfio-pci`, or `igb_uio`) to enable user-space I/O. 
+
+## Configuring your Network Interface with DPDK 
 
 DPDK provides a script to (un)bind network interfaces. The following command with `--status` can be used to list all network interfaces in the system.
 
@@ -57,3 +59,5 @@ Other network devices
 ```
 
 > NOTE: If you connect to a server with ssh connection, do not unbind the interface on which the connection is running.
+
+## Using the Network Interface with your BESS Script
