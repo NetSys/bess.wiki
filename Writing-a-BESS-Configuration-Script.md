@@ -1,4 +1,4 @@
-If you've reached this page, we suspect you've read the [BESS Overview](BESS Overview) and [Build and Install BESS](Build and Install BESS). So far, you've configured BESS by telling it to load some built-in BESS sample scripts. This page will tell you how to write your own configuration scripts.
+If you've reached this page, we suspect you've read the [BESS Overview](BESS Overview) and [Build and Install BESS](Build and Install BESS). So far, you've configured BESS by telling it to load some built-in BESS sample scripts. This page will tell you how to write your own configuration scripts. If you have any questions or comments, please post them to [the BESS issue tracker](https://github.com/NetSys/bess/issues) to get help.
 
 # Looking Inside a Script
 
