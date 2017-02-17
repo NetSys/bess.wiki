@@ -6,7 +6,7 @@ Working with Ports operates in two stages. You create a port in your configurati
 
 BESS utilizes DPDK Poll-Mode Drivers (PMDs) to perform high-performance packet I/O with direct hardware NIC access. To use PMDs, first you need to unbind network interfaces from Linux kernel device drivers, then bind them to a [special module](http://dpdk.org/doc/guides/linux_gsg/build_dpdk.html?highlight=uio_pci_generic#loading-modules-to-enable-userspace-io-for-dpdk) (`uio_pci_generic`, `vfio-pci`, or `igb_uio`) to enable user-space I/O. 
 
-## Configuring your Network Interface with DPDK 
+## Creating a port for a Network Interface  
 
 DPDK provides a script to (un)bind network interfaces. The following command with `--status` can be used to list all network interfaces in the system.
 
@@ -61,3 +61,19 @@ Other network devices
 > NOTE: If you connect to a server with ssh connection, do not unbind the interface on which the connection is running.
 
 ## Using the Network Interface with your BESS Script
+
+Now that you have configured your network interface to use the DPDK driver, BESS can automatically find it when it starts up. To create a port connecting to that driver, you can add the following to your script:
+
+    myport::PMDPort(port_id=0, num_inc_q=2, num_out_q=2)
+
+This tells BESS to create a port connecting to the first of your network interfaces, and create two input and output queues on it. You can read in packets from this port, just like from Source or Flowgen, with
+
+   input0::QueueIn(port=myport, qid=0) #This module will read from myport on queue 0
+   input1::QueueIn(port=myport, qid=1) #This module will read from myport on queue 1
+
+You can write out packets to this port just like Sink() with
+
+   output0::QueueOut(port=myport, qid=0) #This module will write to myport on queue 0
+   output1::QueueOut(port=myport, qid=1) #This module will write to myport on queue 1   
+
+
