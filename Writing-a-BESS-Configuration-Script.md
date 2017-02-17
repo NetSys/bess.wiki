@@ -119,10 +119,16 @@ The same syntax works for input ports. The Merge module is just like RoundRobin,
 
 Some modules have functions, which let you update properties of the module after you have initialized them. Let's say we wanted to replace our RoundRobin module with a module that sends packets with even-numbered source addresses out one port, and with odd-numbered source addresses out another port.
 
-    em:ExactMatch(size=1, mask=0x1, offset=() #create a RoundRobin with two gates
+    #create an ExactMatch module selecting over the last bit in the IP src
+    em:ExactMatch(fields=[size=1, mask=0x1, offset=29]) 
+    #create a rule telling ExactMatch to send odd numbered packets out gate 1, and even numbered packets out gate 0.
+    em.add(fields=[0x1], gate=1)
+    em.add(fields=[0x0], gate=0)
     FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
     em[0] -> Sink()
     em[1] -> Sink()
+
+Here we used the `add(...)` function from ExactMatch to provide additional information to the ExactMatch module. Some functions even return data from the module, e.g., see the Measure module in the [Module documentation](https://github.com/NetSys/bess/wiki/Built-In-Modules-and-Ports).
 
 ## Metadata attributes vs. Packet Data 
 
