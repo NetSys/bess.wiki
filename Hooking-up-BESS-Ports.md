@@ -76,4 +76,15 @@ You can write out packets to this port just like Sink() with
     output0::QueueOut(port=myport, qid=0) #This module will write to myport on queue 0
     output1::QueueOut(port=myport, qid=1) #This module will write to myport on queue 1   
 
+# Connecting VMs with BESS
 
+BESS also supports DPDK Vhost PMD ports, which can be used forward packets between virtual machines. Creating a Vhost PMD port is very much like creating a physical PMD port, but instead of passing the constructor a PCI address or a DPDK port ID, you pass in a DPDK vdev specifier. The command below will create a new Vhost-backed `PMDPort` with a single queue and a chardev at `/tmp/my_vhost.sock`. For a more detailed description of the fields you can set see the [DPDK documentation](http://dpdk.org/doc/guides-16.07/nics/vhost.html).
+
+    my_vhost::PMDPort(name='my_vhost', vdev='eth_vhost0,iface=/tmp/my_vhost.sock,queues=1')
+
+If you're using KVM, you can now connect `my_vport` to a VM with a command line like the one below.
+
+    qemu-system-x86_64 <other args...>
+        -chardev socket,id=mychr,path=/tmp/my_vhost.sock \
+        -netdev vhost-user,id=mydev,chardev=mychr,vhostforce,queues=1 \
+        -device virtio-net-pci,netdev=mydev
