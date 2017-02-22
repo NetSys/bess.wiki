@@ -76,15 +76,67 @@ You can write out packets to this port just like Sink() with
     output0::QueueOut(port=myport, qid=0) #This module will write to myport on queue 0
     output1::QueueOut(port=myport, qid=1) #This module will write to myport on queue 1   
 
-# Connecting VMs with BESS
+# Connecting VMs to BESS with Vhost Ports
 
 BESS also supports DPDK Vhost PMD ports, which can be used forward packets between virtual machines. Creating a Vhost PMD port is very much like creating a physical PMD port, but instead of passing the constructor a PCI address or a DPDK port ID, you pass in a DPDK vdev specifier. The command below will create a new Vhost-backed `PMDPort` with a single queue and a chardev at `/tmp/my_vhost.sock`. For a more detailed description of the fields you can set see the [DPDK documentation](http://dpdk.org/doc/guides-16.07/nics/vhost.html).
 
     my_vhost::PMDPort(name='my_vhost', vdev='eth_vhost0,iface=/tmp/my_vhost.sock,queues=1')
 
-If you're using KVM, you can now connect `my_vport` to a VM with a command line like the one below.
+You can now use `my_vhost` and other Vhost ports you create in combination with any number of bess modules, to connect VMs and process the packets flowing between them.
+ 
+If you're using Qemu as your VMM, you can connect `my_vport` to a VM with a command line like this.
 
     qemu-system-x86_64 <other args...>
         -chardev socket,id=mychr,path=/tmp/my_vhost.sock \
         -netdev vhost-user,id=mydev,chardev=mychr,vhostforce,queues=1 \
         -device virtio-net-pci,netdev=mydev
+
+# Connecting VMs and Containers with BESS VPorts
+
+BESS also has support for interfaces called `VPort`s which are exposed to the kernel. If you want to connect containers to BESS, a `VPort` is the way to go. `VPort`s require the BESS kernel module. See [here](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS#and-build) for how to build and load the BESS kernel module.
+
+With the BESS kernel module built and loaded we can now create `VPorts` and use them to provide networking between containers.
+
+Before doing anything, boot a container.
+
+```
+docker pull ubuntu
+docker run -i -d --net=none --name=vport_test ubuntu /usr/bin/tail -f /dev/null
+```
+
+Currently `vport_test` has no network interfaces. You need to write a [bessctl script](https://github.com/NetSys/bess/wiki/Writing-a-BESS-Configuration-Script) to create and plumb together the interfaces that will allow the host (or other containers) to talk to `vport_test`. Let's do that step-by-step (skip to the bottom of this section for the complete script).
+
+First, create a `VPort` and attach it to `vport_test` by adding the following to your bessctl script.
+
+```
+container_if = VPort(ifname='eth_vport_test', docker='vport_test', ip_addrs=['10.255.99.2/24'])
+```
+
+If you would rather attach the VPort to your container with its CID you can pass `container_pid=<CID>` instead of `docker=...` to the constructor. Further, you can also attach the VPort directly to the container's network namespace by passing `netns=<NAMESPACE>` instead.
+
+Now, if you run `ifconfig` inside the container you should see a new interface `eth_vport_test`.
+
+Next, to allow the host to talk to the container, create another `VPort` by adding the following to your bessctl script. Note the absence of a `docker`, `container_pid` or `netns` field. This means the interface will be created on the host.
+
+```
+host_if = VPort(ifname='eth_host', ip_addrs=['10.255.99.1/24'])
+```
+
+If you run `ifconfig` on the host you should now see a new interface `eth_host`; however, the interfaces are not yet plumbed together, so any attempt to send packets on either will fail. To fix this, connect your interfaces with `PortInc` and `PortOut` modules by adding the following to your script.
+
+```
+PortInc(port=host_if) -> PortOut(port=container_if)
+PortInc(port=container_if) -> PortOut(port=host_if)
+```
+
+Now, on the host you should be able to ping into the container, and vice versa. For the sake of completeness, your final bessctl script should look like the following.
+
+```
+container_if = VPort(ifname='eth_vport_test', docker='vport_test', ip_addrs=['10.255.99.2/24'])
+host_if = VPort(ifname='eth_host', ip_addrs=['10.255.99.1/24'])
+
+PortInc(port=host_if) -> PortOut(port=container_if)
+PortInc(port=container_if) -> PortOut(port=host_if)
+```
+
+This example only provides basic connectivity, but you can place an arbitrarily complex pipeline of other BESS modules between the `PortInc`/`PortOut` pairs to realize more complex policies/behavior.
