@@ -10,13 +10,15 @@ If you want to run BESS in a bare-metal machine, please skip this section. Alter
     cd bess/vagrant
     vagrant up
 
-And Vagrant will automatically provision the VM and install all the dependencies for you. The cloned BESS codebase in the host machine is mapped to `/bess` in the VM. Next, you should be able to build BESS in the VM:
+And Vagrant will automatically provision the VM and install all the dependencies for you. The cloned BESS codebase in the host machine is mapped to `/bess` in the VM. You should be able to build BESS in the VM:
 
     vagrant ssh
     cd /bess
     ./build.py
 
-# Host Configuration 
+This should build BESS for you. To run and configure BESS, please read [Start up BESS and run a sample configuration](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS#start-up-bess-and-run-a-sample-configuration).
+
+# Host configuration 
 
 BESS runs best under Ubuntu 16.04 LTS with Linux kernel 4.4.0 x86_64. It's easiest to start with a fresh install of the operating system. 
 
@@ -49,7 +51,7 @@ Every time you reboot the system, you have to set up hugepages. Note that this s
 
 Return to your `bess/` directory (the downloaded, cloned repository) and run `./build.py`. This should build BESS for you.
 
-# Start up BESS and run a sample configuration.
+# Start up BESS and run a sample configuration
 
 Assuming building BESS was successful, you should now be ready to use bessctl to start up a bessd switch and configure it. Here's what to do from your `bess/` directory:
 
