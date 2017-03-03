@@ -16,7 +16,7 @@ And Vagrant will automatically provision the VM and install all the dependencies
     cd /bess
     ./build.py
 
-This should build BESS for you. To run and configure BESS, please read [Start up BESS and run a sample configuration](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS#start-up-bess-and-run-a-sample-configuration).
+This should build BESS for you. You should be able to [start up BESS and run a sample configuration](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS#start-up-bess-and-run-a-sample-configuration).
 
 # Host configuration 
 
