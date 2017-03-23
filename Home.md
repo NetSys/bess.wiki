@@ -1,11 +1,11 @@
-Welcome to the BESS wiki! BESS stands for the Berkeley Extensible Software Switch. BESS was created by [Sangjin Han](https://github.com/sangjinhan) and is developed at the [University of California, Berkeley](http://netsys.cs.berkeley.edu) and at [Nefeli Networks](http://nefeli.io). Contributors to BESS include students, researchers, and developers who care about networking with high performance and high customizability. BESS is open-source under a BSD license.
+Welcome to the BESS wiki! BESS stands for the Berkeley Extensible Software Switch. BESS was developed at the [University of California, Berkeley](http://netsys.cs.berkeley.edu) and at [Nefeli Networks](http://nefeli.io). Contributors to BESS include students, researchers, and developers who care about networking with high performance and high customizability. BESS is open-source under a BSD license.
 
 If you are new to BESS, we recommend you start here:
 
-1. [BESS Overview] (https://github.com/NetSys/bess/wiki/BESS-Overview)
-2. [Build and Install BESS] (https://github.com/NetSys/bess/wiki/Build-and-Install-BESS)
-3. [Write a BESS Configuration Script] (https://github.com/NetSys/bess/wiki/Writing-a-BESS-Configuration-Script)
-4. [Connect BESS to a Network Interface, VM, or Container](https://github.com/NetSys/bess/wiki/Hooking-up-BESS-Ports)
+1. [BESS Overview](BESS-Overview)
+2. [Build and Install BESS](Build-and-Install-BESS)
+3. [Write a BESS Configuration Script](Writing-a-BESS-Configuration-Script)
+4. [Connect BESS to a Network Interface, VM, or Container](Hooking-up-BESS-Ports)
 
 Moving in to advanced territory:
 
