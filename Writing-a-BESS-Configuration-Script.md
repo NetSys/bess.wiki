@@ -5,6 +5,7 @@ If you've reached this page, we suspect you've read the [BESS Overview](BESS Ove
 First let's look at a familiar configuration script: `samples/acl`. From the `bess/` main directory, the file is stored in `bess/bessctl/conf/samples/acl.bess`; go ahead and open it in your editor of choice (which we presume is vim if you are a cool person). 
 
 Here's what you will see:
+
     import scapy.all as scapy
     import socket
     
