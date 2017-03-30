@@ -21,6 +21,11 @@ qemu-system-x86_64 ... -device pci-assign,host=0000:02:0a.0,bus=pci.0,addr=0x10 
 ```
 This will pass the 02:0a.0 host device to the VM as a PCI device at 00:10.0. `bus` and `addr` are optional.
 
+Old QEMU versions may show this error message, but fear not.
+'''
+qemu-system-x86_64: -device pci-assign,host=03:02.0: pci-assign: Invalid ROM.
+'''
+
 ## Guest Setup
 
 i40evf driver should be working without any additional configuration.
