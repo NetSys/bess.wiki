@@ -22,14 +22,14 @@ This should build BESS for you. You should be able to [start up BESS and run a s
 
 BESS runs best under Ubuntu 16.04 LTS with Linux kernel 4.4.0 x86_64. It's easiest to start with a fresh install of the operating system. 
 
-# Clone BESS
+## Clone BESS
 
 Once you have your host configured, go ahead and clone the BESS codebase and cd to the new directory:
 
     git clone https://github.com/NetSys/bess.git
     cd bess/
 
-# Install dependencies
+## Install dependencies
 
 BESS conveniently comes with all of its dependencies bundled in an Ansible script -- all you have to do is run the script and it will set everything up. A warning: the script will aggressively replace any conflicting packages (this is why we recommend a fresh install). Here's what to run in your shell:
     
@@ -40,7 +40,7 @@ BESS conveniently comes with all of its dependencies bundled in an Ansible scrip
     ansible-playbook --ask-become-pass vagrant/bess.yml
     sudo reboot
 
-# Start hugepages
+## Start hugepages
 
 Every time you reboot the system, you have to set up hugepages. Note that this step is not just for installation! Every time you reboot and want to use bess, you need to run the following:
     
@@ -51,7 +51,7 @@ Every time you reboot the system, you have to set up hugepages. Note that this s
     echo 1024 | sudo tee /sys/devices/system/node/node0/hugepages/hugepages-2048kB/nr_hugepages
     echo 1024 | sudo tee /sys/devices/system/node/node1/hugepages/hugepages-2048kB/nr_hugepages
 
-# And build!
+## And build!
 
 Return to your `bess/` directory (the downloaded, cloned repository) and run `./build.py`. This should build BESS for you.
 
