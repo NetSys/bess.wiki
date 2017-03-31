@@ -37,7 +37,7 @@ One ACL rule is represented by the following 6-tuple.
 
 
 <a name="bess.pb.BPF()"/>
-### BPF()
+## BPF()
 The BPF module is an access control module that sends packets our on a particular gate based on whether they match a BPF filter.
 
 __Input Gates__: 1
