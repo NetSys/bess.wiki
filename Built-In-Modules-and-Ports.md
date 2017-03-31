@@ -10,7 +10,7 @@ __This text is auto-generated from comments in the module code. To edit the cont
 
 
 <a name="bess.pb.ACL()"/>
-### ACL()
+## ACL()
 The module ACL creates an access control module which by default blocks all traffic, unless it contains a rule which specifies otherwise.
 Examples of ACL can be found in [acl.bess](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/acl.bess)
 
