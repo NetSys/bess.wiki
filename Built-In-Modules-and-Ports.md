@@ -1,4 +1,4 @@
-__This text is auto-generated from comments in the module code. To edit the contents of this page, please edit the comments in `bess/protobuf` in the main BESS repository.__
+__This text is auto-generated from comments in the module code. To edit the contents of this page, please edit the comments in `bess/protobuf` in the main BESS repository. To re-generate this page, check out and compile [this repository](https://github.com/justinemarie/protoc-gen-doc), build and install, and then run the included generate_bess_module_docs.sh script in the bess/protobuf directory.__
 
 <a name="top"/>
 
