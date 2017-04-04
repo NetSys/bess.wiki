@@ -30,4 +30,4 @@ qemu-system-x86_64: -device pci-assign,host=03:02.0: pci-assign: Invalid ROM.
 
 i40evf driver should be working without any additional configuration.
 
-Use `igb_uio` to bind the VF device to DPDK (`uio_pci_generic` and `vfio-pci` didn't work). Check the MAC address of the VM; only packets with the matching destination MAC address will be switched to the VF.
+Use `igb_uio` to bind the VF device to DPDK (when I tried, `uio_pci_generic` and `vfio-pci` didn't work). Check the MAC address of the VM; only packets with the matching destination MAC address will be switched to the VF.
