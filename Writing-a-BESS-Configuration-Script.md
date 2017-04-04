@@ -103,17 +103,17 @@ We discussed in the [BESS Overview](BESS-Overview) how modules have gates that a
 Some modules have more than one input gate or output gates. When this happens, we specify the gates by number. For example, the RoundRobin module can divide packets that come in on one input gate and release them over multiple output gates. Going back to our FlowGen example:
 
     rr:RoundRobin(gates=[0,1]) #create a RoundRobin with two gates
-    FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
-    rr[0] -> Sink()
-    rr[1] -> Sink()
+    FlowGen(...) -> rr  # push packets from Flowgen to RoundRobin (parameters omitted for brevity)
+    rr:0 -> Sink()
+    rr:1 -> Sink()
 
 If you run this new script, you will see that half the packets go out over port 0, and half the packets go out over port 1. 
 
 The same syntax works for input ports. The Merge module is just like RoundRobin, only backwards: it takes in packets over multiple input ports and pushes them out over a single output port, e.g.
 
     m::Merge() 
-    Source() -> [0]Merge
-    Source() -> [1]Merge
+    Source() -> 0:Merge
+    Source() -> 1:Merge
     Merge -> Sink()
 
 ## Calling a function on a module
@@ -126,8 +126,8 @@ Some modules have functions, which let you update properties of the module after
     em.add(fields=[0x1], gate=1)
     em.add(fields=[0x0], gate=0)
     FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
-    em[0] -> Sink()
-    em[1] -> Sink()
+    em:0 -> Sink()
+    em:1 -> Sink()
 
 Here we used the `add(...)` function from ExactMatch to provide additional information to the ExactMatch module. Some functions even return data from the module, e.g., see the Measure module in the [Module documentation](Built-In-Modules-and-Ports).
 
@@ -136,7 +136,7 @@ Here we used the `add(...)` function from ExactMatch to provide additional infor
 Many modules read or write to _Packet Data_ -- e.g., data in the IP header, TCP header, packet payload, etc. 
 BESS also allows you to attach to packets _metadata attributes_ -- these are pieces of data that are not actually part of the packet (if you push the packet out to the network, these values are deleted) but carried with the packet so long as they stay inside BESS. 
 
-Some modules expect to read or write from these _metadata attributes_. For example the EtherEncap module takes in an IP packet with Ethernet addresses stored in its metadata, and creates an Ethernet header in the packet data using these addresses from the metadata, like this example from `bess/bessctl/conf/samples/vxlan.bess`:
+Some modules expect to read or write from these _metadata attributes_. For example the EtherEncap module takes in an IP packet with Ethernet addresses stored in its metadata, and creates an Ethernet header in the packet data using these addresses from the metadata, like this example from [`bessctl/conf/samples/vxlan.bess`](https://github.com/NetSys/bess/tree/master/bessctl/conf/samples/vxlan.bess):
 
     ...
     -> SetMetadata(attrs=
