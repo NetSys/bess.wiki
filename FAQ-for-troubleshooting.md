@@ -10,4 +10,4 @@ BESS supports tcpdump on all module input/output gates. To do this, type “tcpd
 ```
 localhost:10514 $ tcpdump port_inc0 out 0 -ne | less
 ```
-will show packets including their Ethernet header. `| less` was used to not drown in tons of packets.
+will show packets, including their Ethernet header. `| less` was used to not drown in tons of packets.
