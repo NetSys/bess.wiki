@@ -15,4 +15,4 @@ Moving in to advanced territory:
 4. The BESS Scheduler
 5. BESS Performance Tuning
 6. Digging in to the BESS Codebase
-7. [FAQ & Debugging](https://github.com/NetSys/bess/wiki/FAQ-&-Debugging)
+7. [FAQ for troubleshooting](FAQ-for-troubleshooting)
