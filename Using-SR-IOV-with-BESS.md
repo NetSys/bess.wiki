@@ -26,6 +26,8 @@ Old QEMU versions may show this error message, but fear not.
 qemu-system-x86_64: -device pci-assign,host=03:02.0: pci-assign: Invalid ROM.
 ```
 
+For optimal performance, make sure that you launch the VM on hugepages, to minimize the IOTLB miss cost.
+
 ## Guest Setup
 
 i40evf driver should be working without any additional configuration.
