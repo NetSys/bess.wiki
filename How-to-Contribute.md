@@ -1,4 +1,4 @@
-## Questions? You think you found a bug? Have a request for new features?
+## Questions? You think you found a bug? Request for new features?
 Great. You can use [GitHub Issues](https://github.com/NetSys/bess/issues) for any questions, suggestions, or issues. Please do not email individuals.
 
 ## Contributions to this Wiki
