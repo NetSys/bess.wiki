@@ -20,4 +20,4 @@ Please follow the following coding styles. Let's not be too dogmatic though.
 Unless you want to remain anonymous, please update [`CONTRIBUTORS.md`](https://github.com/NetSys/bess/blob/master/CONTRIBUTORS.md) and include the file in your pull request.
 
 ### Code Review
-All Pull Requests will be reviewed to maintain high code quality. Everyone is welcome to join the process. Please understand that We may request further changes to your Pull Request for errors, coding styles, etc.
+All Pull Requests will be reviewed to maintain high code quality. Everyone is welcome to join the process of reviewing code. Please understand that others may request further changes to your Pull Request for errors, coding styles, etc.
