@@ -7,13 +7,19 @@ This page provides the step-by-step guide to install and get started with BESS! 
 If you want to run BESS in a bare-metal machine, please skip this section. Alternatively, if you're just looking to play around with BESS and get started, many developers run BESS inside of a virtual machine. A known-good configuration is running in VirtualBox with a fresh Ubuntu 16.04 install. Make sure your VM has at least two vcpus and 5GB of memory. If you already have [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and [Vagrant](https://www.vagrantup.com/downloads.html) installed, the easiest way is to use the built-in Vagrant script:
 
     git clone https://github.com/NetSys/bess.git
-    cd bess/vagrant
+    cd bess/env
     vagrant up
 
-And Vagrant will automatically provision the VM and install all the dependencies for you. The cloned BESS codebase in the host machine is mapped to `/bess` in the VM. You should be able to build BESS in the VM:
+(Temporary note - the Vagrantfile here needs to be modified to allocate 5 GB instead of 2 GB.  Replace:
+    vb.memory = 2048
+with:
+    vb.memory = 5120
+until the repository has this change put in.)
+
+Vagrant will automatically provision the VM and install all the dependencies for you. The cloned BESS codebase in the host machine is mapped to `/opt/bess` in the VM. You should be able to build BESS in the VM:
 
     vagrant ssh
-    cd /bess
+    cd /opt/bess
     ./build.py
 
 This should build BESS for you. You should be able to [start up BESS and run a sample configuration](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS#start-up-bess-and-run-a-sample-configuration).
