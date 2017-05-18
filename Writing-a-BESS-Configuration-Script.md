@@ -89,7 +89,7 @@ Now we have replaced Source() with a module FlowGen that takes some _initializat
 
 [You can read all of the commands and parameters for all built-in modules here](Built-In-Modules-and-Ports).
 
-You can run this script in bess (`run my_script.bess`, followed by `monitor pipeline`) and see packets flowing through it. To see samples of packets running through, we can add another module in between FlowGen and Sink adding in a module `-> Dump(interval=1) ->` between the two. This module will print out the contents of one packet every 1 second to the BESS log file, which is stored in `/tmp/bessd.INFO`.
+You can run this script in bess (`run my_script`, followed by `monitor pipeline`) and see packets flowing through it. To see samples of packets running through, we can add another module in between FlowGen and Sink adding in a module `-> Dump(interval=1) ->` between the two. This module will print out the contents of one packet every 1 second to the BESS log file, which is stored in `/tmp/bessd.INFO`.
 
 Okay! So far, you have written a new script, used some parameters to configure the modules in the script, and seen how things are logged to `/tmp/bessd.INFO`.
 
