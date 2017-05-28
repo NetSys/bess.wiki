@@ -16,5 +16,6 @@ Moving in to advanced territory:
 5. BESS Performance Tuning
 6. Digging in to the BESS Codebase
 7. [FAQ for troubleshooting](FAQ-for-troubleshooting)
+8. [Using BESS CLI](using-bessctl)
 
 Want to make contributions to the project? See [How to Contribute](How-to-Contribute).
