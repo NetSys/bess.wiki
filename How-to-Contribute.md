@@ -19,5 +19,14 @@ Please follow the following coding styles. Let's not be too dogmatic though.
 ### Add your name to the contributor list.
 Unless you want to remain anonymous, please update [`CONTRIBUTORS.md`](https://github.com/NetSys/bess/blob/master/CONTRIBUTORS.md) and include the file in your pull request.
 
+### Running Tests
+Running BESS unit tests is recommended before committing a patch, the following execute runs all 
+unit tests: /core/all_tests
+It is recommended to add new tests for new code.
+
+### Sanity Check
+When changing core functionality it is also recommended to run sanity_check.sh script in the
+root DIR which runs few script files and verify system aliveness. 
+
 ### Code Review
 All Pull Requests will be reviewed to maintain high code quality. Everyone is welcome to join the process of reviewing code. Please understand that others may request further changes to your Pull Request for errors, coding styles, etc.
