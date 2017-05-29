@@ -25,8 +25,7 @@ unit tests: /core/all_tests
 It is recommended to add new tests for new code.
 
 ### Sanity Check
-When changing core functionality it is also recommended to run [`sanity_check.sh`]
-(https://github.com/NetSys/bess/blob/master/sanity_check.sh) script in the
+When changing core functionality it is also recommended to run [`sanity_check.sh`](https://github.com/NetSys/bess/blob/master/sanity_check.sh) script in the
 root DIR which runs few script files and verify system aliveness. 
 
 ### Code Review
