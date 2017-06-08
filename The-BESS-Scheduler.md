@@ -153,4 +153,4 @@ The following functions are used to interact with the scheduler from a BESS scri
 
   Update the parameters of the node named `name` in the scheduler tree.  Only `weighted_fair` and `rate_limit` nodes have parameters that can be updated.
 
-  `resource`, `limit` and `max_burst` behaves like in `bess.add_tc()`
+  `resource`, `limit` and `max_burst` behave like in `bess.add_tc()`
