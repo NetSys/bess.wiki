@@ -1,5 +1,4 @@
 __This text is auto-generated from comments in the module code. To edit the contents of this page, please edit the comments in `bess/protobuf` in the main BESS repository. To re-generate this page, check out and compile [this repository](https://github.com/justinemarie/protoc-gen-doc), build and install, and then run the included generate_bess_module_docs.sh script in the bess/protobuf directory.__
-
 <a name="top"/>
 
 
@@ -39,6 +38,22 @@ One ACL rule is represented by the following 6-tuple.
 | dst_port | [uint32](#uint32) | optional | TCP/UDP Destination port. Wildcard if 0. |
 | established | [bool](#bool) | optional | Not implemented |
 | drop | [bool](#bool) | optional | Drop matched packets if true, forward if false. By default ACL drops all traffic. |
+
+
+
+<a name="bess.pb.ArpResponder()"/>
+
+### ArpResponder()
+The ARP Responder module is responding to ARP requests
+TODO: Dynamic learn new MAC's-IP's mapping
+
+__Input Gates__: 1
+__Output Gates__: 1
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| ip | [string](#string) | optional | One ARP IP-MAC mapping |
+| mac_addr | [string](#string) | optional | The MAC address |
 
 
 
@@ -102,6 +117,47 @@ __Output Gates__: 1
 
 
 
+<a name="bess.pb.DRR()"/>
+
+### DRR()
+The Module DRR provides fair scheduling of flows based on a quantum which is
+number of bytes allocated to each flow on each round of going through all flows.
+Examples can be found [./bessctl/conf/samples/drr.bess]
+__Input_Gates__: 1
+__Output_Gates__:  1
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| num_flows | [uint32](#uint32) | optional | Number of flows to handle in module |
+| quantum | [uint64](#uint64) | optional | the number of bytes to allocate to each on every round |
+| max_flow_queue_size | [uint32](#uint32) | optional | the max size that any Flows queue can get |
+
+
+
+<a name="bess.pb.DRRMaxFlowQueueSize()"/>
+
+### DRRMaxFlowQueueSize()
+The SetMaxQueueSize function sets a new maximum flow queue size for DRR module.
+If the flow's queue gets to this size, the module starts dropping packets to
+that flow until the queue is below this size.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| max_queue_size | [uint32](#uint32) | optional | the max size that any Flows queue can get |
+
+
+
+<a name="bess.pb.DRRQuantum()"/>
+
+### DRRQuantum()
+the SetQuantumSize function sets a new quantum for DRR module to operate on.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| quantum | [uint32](#uint32) | optional | the number of bytes to allocate to each on every round |
+
+
+
 <a name="bess.pb.Dump()"/>
 
 ### Dump()
@@ -156,7 +212,7 @@ An ExactMatch Field specifies a field over which to check for ExactMatch rules. 
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length, in bytes, of the field to inspect. |
 | mask | [uint64](#uint64) | optional | A bitmask over the field to specify which bits to inspect (default 0xff). |
-| name | [string](#string) | optional | Metadata attribute name, if field resides in metadata. |
+| attribute | [string](#string) | optional | Metadata attribute name, if field resides in metadata. |
 | offset | [int64](#int64) | optional | The offset, in bytes, from the start of the packet that the field resides in (if field resides in packet data).. |
 
 
@@ -203,7 +259,7 @@ Example use: `delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])`
 <a name="bess.pb.ExactMatch.SetDefaultGate()"/>
 
 ### ExactMatch.SetDefaultGate()
-The ExactMatch module has a command `setDefaultGate(...)` which takes one parameter.
+The ExactMatch module has a command `set_default_gate(...)` which takes one parameter.
 This command routes all traffic which does _not_ match a rule to a specified gate.
 Example use in bessctl: `setDefaultGate(gate=2)`
 
@@ -239,6 +295,19 @@ __Output Gates__: 1
 
 
 
+<a name="bess.pb.FlowGen.SetBurst()"/>
+
+### FlowGen.SetBurst()
+The FlowGen module has a command `set_burst(...)` that allows you to specify
+the maximum number of packets to be stored in a single PacketBatch released
+by the module.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| burst | [uint64](#uint64) | optional |  |
+
+
+
 <a name="bess.pb.GenericDecap()"/>
 
 ### GenericDecap()
@@ -260,14 +329,14 @@ The GenericEncap module adds a header to packets passing through it.
 Takes a list of fields. Each field is either:
 
  1. {'size': X, 'value': Y}		(for constant values)
- 2. {'size': X, 'attr': Y}		(for metadata attributes)
+ 2. {'size': X, 'attribute': Y}	(for metadata attributes)
 
-e.g.: GenericEncap([{'size': 4, 'value':0xdeadbeef},
-                    {'size': 2, 'attr':'foo'},
-                    {'size': 2, 'value':0x1234}])
+e.g.: GenericEncap([{'size': 4, 'value': 0xdeadbeef},
+                    {'size': 2, 'attribute': 'foo'},
+                    {'size': 2, 'value': 0x1234}])
 will prepend a 8-byte header:
    de ad be ef <xx> <xx> 12 34
-where the 2-byte <xx> <xx> comes from the value of metadata arribute 'foo'
+where the 2-byte <xx> <xx> comes from the value of metadata attribute 'foo'
 for each packet.
 An example script using GenericEncap is in [`bess/bessctl/conf/samples/generic_encap.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/generic_encap.bess).
 
@@ -288,7 +357,7 @@ A GenericEncap field represents one field in the new packet header.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length of the field. |
-| attr_name | [string](#string) | optional | The metadata attribute name to pull the field value from |
+| attribute | [string](#string) | optional | The metadata attribute name to pull the field value from |
 | value | [uint64](#uint64) | optional | Or, the fixed value to insert into the packet (max 8 bytes). |
 
 
@@ -312,7 +381,7 @@ __Output Gates__: many (configurable)
 <a name="bess.pb.HashLB.SetGates()"/>
 
 ### HashLB.SetGates()
-The HashLB module has a command `setGates(...)` which takes one parameter.
+The HashLB module has a command `set_gates(...)` which takes one parameter.
 This function takes in a list of gate numbers to send hashed traffic out over.
 Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
 
@@ -325,10 +394,10 @@ Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
 <a name="bess.pb.HashLB.SetMode()"/>
 
 ### HashLB.SetMode()
-The HashLB module has a command `setMode(...)` which takes one parameter.
+The HashLB module has a command `set_mode(...)` which takes one parameter.
 The mode specifies whether the load balancer will hash over the src/dest ethernet header (l2),
 over the src/dest IP addresses (l3), or over the flow 5-tuple (l4).
-Example use in bessctl: `lb.setMode('l2')`
+Example use in bessctl: `lb.set_mode('l2')`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -359,6 +428,10 @@ To add rules to the IPLookup table, use `IPLookup.add()`
 __Input Gates__: 1
 __Output Gates__: many (configurable, depending on rule values)
 
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| max_rules | [uint32](#uint32) | optional | Maximum number of rules (default: 1024) |
+| max_tbl8s | [uint32](#uint32) | optional | Maximum number of IP prefixes with smaller than /24 (default: 128) |
 
 
 
@@ -366,8 +439,8 @@ __Output Gates__: many (configurable, depending on rule values)
 
 ### IPLookup.Add()
 The IPLookup module has a command `add(...)` which takes three paramters.
-This function accepts the routing rules -- CIDR prefix, CIDR prefix length, and what gate to forward
-matching traffic out on.
+This function accepts the routing rules -- CIDR prefix, CIDR prefix length,
+and what gate to forward matching traffic out on.
 Example use in bessctl: `table.add(prefix='10.0.0.0', prefix_len=8, gate=2)`
 
 | Field | Type | Label | Description |
@@ -491,7 +564,7 @@ addresses out gate 1.
 
 ### L2Forward.SetDefaultGate()
 For traffic reaching the L2Forward module which does not match a MAC rule,
-the function `setDefaultGate(...)` allows you to specify a default gate
+the function `set_default_gate(...)` allows you to specify a default gate
 to direct unmatched traffic to.
 
 | Field | Type | Label | Description |
@@ -531,20 +604,11 @@ __Output Gates__: 1
 
 
 
-<a name="bess.pb.Measure.GetSummary()"/>
-
-### Measure.GetSummary()
-This function requests a summary of the statistics stored in the Measure module.
-It takes no parameters and returns a GetSummaryResponse.
-
-
-
-
 <a name="bess.pb.Measure.GetSummaryResponse"/>
 
 ### Measure.GetSummaryResponse
-The Measure module function `getSummary()` takes no parameters and returns the following
-values.
+The Measure module function `get_summary()` takes no parameters and returns
+the following values.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -629,29 +693,19 @@ The MetadataTest module is used for internal testing purposes.
 <a name="bess.pb.NAT()"/>
 
 ### NAT()
-The NAT module implements address translation, rewriting packet source addresses
-for a specified internal prefix with IPs according to a specified
-external prefix. To see an example
-of NAT in use, see [`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
+The NAT module implements IPv4 address/port translation, rewriting packet
+source addresses with external addresses as specified. Currently only
+supports TCP/UDP/ICMP. Note that address/port in packet payload
+(e.g., FTP, SIP, RTSP, etc.) are NOT translated.
+To see an example of NAT in use, see:
+[`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
 
 __Input Gates__: 2
 __Output Gates__: 2
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| rules | [NAT().Rule](#bess.pb.NAT().Rule) | repeated | A list of rules for rewriting |
-
-
-
-<a name="bess.pb.NAT().Rule"/>
-
-### NAT().Rule
-
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| internal_addr_block | [string](#string) | optional | Internal IP block in CIDR. |
-| external_addr_block | [string](#string) | optional | External IP block in CIDR. |
+| ext_addrs | [string](#string) | repeated | list of external IP addresses |
 
 
 
@@ -677,7 +731,6 @@ __Output Gates__: 1
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to. |
-| burst | [int64](#int64) | optional | The number of packets per batch to release. |
 | prefetch | [bool](#bool) | optional | Whether or not to prefetch packets from the port. |
 
 
@@ -685,11 +738,13 @@ __Output Gates__: 1
 <a name="bess.pb.PortInc.SetBurst()"/>
 
 ### PortInc.SetBurst()
-The module PortInc has a function SetBurst that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
+The module PortInc has a function `set_burst(...)` that allows you to specify the
+maximum number of packets to be stored in a single PacketBatch released by
+the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
+| burst | [uint64](#uint64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 
@@ -720,26 +775,29 @@ __Output Gates__: 1
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The maximum number of packets to store in the queue. |
-| burst | [int64](#int64) | optional | The maximum number of packets to release from the queue in one batch. |
 | prefetch | [bool](#bool) | optional | When prefetch is enabled, the module will perform CPU prefetch on the first 64B of each packet onto CPU L1 cache. Default value is false. |
+| backpressure | [bool](#bool) | optional |  |
 
 
 
 <a name="bess.pb.Queue.SetBurst()"/>
 
 ### Queue.SetBurst()
-The module QueueInc has a function `setBurst(...)` that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
+The module QueueInc has a function `set_burst(...)` that allows you to specify
+the maximum number of packets to be stored in a single PacketBatch released
+by the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
+| burst | [uint64](#uint64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 
 <a name="bess.pb.Queue.SetSize()"/>
 
 ### Queue.SetSize()
-The module QueueInc has a function `setSize(...)` that allows specifying the size of the queue in total number of packets.
+The module QueueInc has a function `set_size(...)` that allows specifying the
+size of the queue in total number of packets.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -762,7 +820,6 @@ __Output Gates__: 1
 | ----- | ---- | ----- | ----------- |
 | port | [string](#string) | optional | The portname to connect to (read from). |
 | qid | [uint64](#uint64) | optional | The queue on that port to read from. qid starts from 0. |
-| burst | [int64](#int64) | optional | The maximum number of packets to release in a batch. |
 | prefetch | [bool](#bool) | optional | When prefetch is enabled, the module will perform CPU prefetch on the first 64B of each packet onto CPU L1 cache. Default value is false. |
 
 
@@ -770,11 +827,13 @@ __Output Gates__: 1
 <a name="bess.pb.QueueInc.SetBurst()"/>
 
 ### QueueInc.SetBurst()
-The module QueueInc has a function `setBurst(...)` that allows you to specify the maximum number of packets to be stored in a single PacketBatch released by the module.
+The module QueueInc has a function `set_burst(...)` that allows you to specify
+the maximum number of packets to be stored in a single PacketBatch released
+by the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| burst | [int64](#int64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
+| burst | [uint64](#uint64) | optional | The maximum "burst" of packets (ie, the maximum batch size) |
 
 
 
@@ -843,8 +902,36 @@ in each packet processed.
 <a name="bess.pb.RandomUpdate.Clear()"/>
 
 ### RandomUpdate.Clear()
-The function `clear()` for RandomUpdate takes no parameters and clears all state in the module.
+The function `clear()` for RandomUpdate takes no parameters and clears all
+state in the module.
 
+
+
+
+<a name="bess.pb.Replicate()"/>
+
+### Replicate()
+The Replicate module makes copies of a packet sending one copy out over each
+of n output gates.
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| gates | [int64](#int64) | repeated | A list of gate numbers to send packet copies to. |
+
+
+
+<a name="bess.pb.Replicate.SetGates()"/>
+
+### Replicate.SetGates()
+The Replicate module has a function `set_gates(...)` which changes
+the total number of output gates in the module.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| gates | [int64](#int64) | repeated | A list of gate numbers to replicate the traffic over. |
 
 
 
@@ -867,7 +954,8 @@ __Output Gates__: 1
 <a name="bess.pb.Rewrite.Clear()"/>
 
 ### Rewrite.Clear()
-The function `clear()` for Rewrite takes no parameters and clears all state in the module.
+The function `clear()` for Rewrite takes no parameters and clears all state
+in the module.
 
 
 
@@ -877,6 +965,9 @@ The function `clear()` for Rewrite takes no parameters and clears all state in t
 ### RoundRobin()
 The RoundRobin module splits packets from one input gate across multiple output
 gates.
+
+__Input Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -888,11 +979,8 @@ gates.
 <a name="bess.pb.RoundRobin.SetGates()"/>
 
 ### RoundRobin.SetGates()
-The RoundRobin module has a function `setGates(...)` which changes
-the total number of gates in the module.
-
-__Input Gates__: 1
-__Output Gates__: many (configurable)
+The RoundRobin module has a function `set_gates(...)` which changes
+the total number of output gates in the module.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -903,7 +991,7 @@ __Output Gates__: many (configurable)
 <a name="bess.pb.RoundRobin.SetMode()"/>
 
 ### RoundRobin.SetMode()
-The RoundRobin module has a function `setMode(...)` which specifies whether
+The RoundRobin module has a function `set_mode(...)` which specifies whether
 to balance traffic across gates per-packet or per-batch.
 
 | Field | Type | Label | Description |
@@ -962,14 +1050,13 @@ The Source module generates packets with no payload contents.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | pkt_size | [uint64](#uint64) | optional | The size (in bytes) of packet data to produce. |
-| burst | [uint64](#uint64) | optional | The number of packets to produce with every batch released. |
 
 
 
 <a name="bess.pb.Source.SetBurst()"/>
 
 ### Source.SetBurst()
-The Source module has a function `setBurst(...)` which
+The Source module has a function `set_burst(...)` which
 specifies the maximum number of packets to release in a single packetbatch
 from the module.
 
@@ -985,7 +1072,7 @@ __Output Gates__: 1
 <a name="bess.pb.Source.SetPktSize()"/>
 
 ### Source.SetPktSize()
-The Source module has a function `setPktSize(...)` which specifies the size
+The Source module has a function `set_pkt_size(...)` which specifies the size
 of packets to be produced by the Source module.
 
 | Field | Type | Label | Description |
@@ -1007,7 +1094,7 @@ __Output Gates__: many (up to 2^(size * 8))
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The size of the value to read in bytes |
-| name | [string](#string) | optional | The name of the metadata field to read. |
+| attribute | [string](#string) | optional | The name of the metadata field to read. |
 | offset | [int64](#int64) | optional | The offset (in bytes) of the data field to read. |
 
 
@@ -1058,7 +1145,8 @@ Update Field describes where in a packet's data to rewrite, and with what value.
 <a name="bess.pb.Update.Clear()"/>
 
 ### Update.Clear()
-The function `clear()` for Update takes no parameters and clears all state in the module.
+The function `clear()` for Update takes no parameters and clears all state in
+the module.
 
 
 
@@ -1165,27 +1253,16 @@ __Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [WildcardMatch().Field](#bess.pb.WildcardMatch().Field) | repeated | A list of WildcardMatch fields. |
-
-
-
-<a name="bess.pb.WildcardMatch().Field"/>
-
-### WildcardMatch().Field
-A field over which the WildcardMatch module should inspect.
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional | The length in bytes of the field to inspect. |
-| offset | [uint64](#uint64) | optional | The field offset into the packet data, if the field lies in the packet itself. |
-| attribute | [string](#string) | optional | The metadata attribute to inspect, if the field is a metadata attribute. |
+| fields | [WildcardMatchField](#bess.pb.WildcardMatchField) | repeated | A list of WildcardMatch fields. |
 
 
 
 <a name="bess.pb.WildcardMatch.Add()"/>
 
 ### WildcardMatch.Add()
-The module WildcardMatch has a command `add(...)` which inserts a new rule into the WildcardMatch module. For an example of code using WilcardMatch see `bess/bessctl/conf/samples/wildcardmatch.bess`.
+The module WildcardMatch has a command `add(...)` which inserts a new rule
+into the WildcardMatch module. For an example of code using WilcardMatch see
+`bess/bessctl/conf/samples/wildcardmatch.bess`.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -1217,15 +1294,56 @@ The module WildcardMatch has a command `delete(...)` which removes a rule -- sim
 
 
 
+<a name="bess.pb.WildcardMatch.GetRulesResponse"/>
+
+### WildcardMatch.GetRulesResponse
+The module WildcardMatch has a function `get_rules()` which
+returns the current set of running rules.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| default_gate | [uint64](#uint64) | optional | The default gate |
+| fields | [WildcardMatchField](#bess.pb.WildcardMatchField) | repeated | The fields provided in initializing WCM |
+| rules | [WildcardMatchRule](#bess.pb.WildcardMatchRule) | repeated | All rules provided via calls to `WilcardMatch.add(...)` |
+
+
+
 <a name="bess.pb.WildcardMatch.SetDefaultGate()"/>
 
 ### WildcardMatch.SetDefaultGate()
 For traffic which does not match any rule in the WildcardMatch module,
-the `setDefaultGate(...)` function specifies which gate to send this extra traffic to.
+the `set_default_gate(...)` function specifies which gate to send this extra traffic to.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gate | [uint64](#uint64) | optional |  |
+
+
+
+<a name="bess.pb.WildcardMatchField"/>
+
+### WildcardMatchField
+A field over which the WildcardMatch module should inspect.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| size | [uint64](#uint64) | optional | The length in bytes of the field to inspect. |
+| offset | [uint64](#uint64) | optional | The field offset into the packet data, if the field lies in the packet itself. |
+| attribute | [string](#string) | optional | The metadata attribute to inspect, if the field is a metadata attribute. |
+
+
+
+<a name="bess.pb.WildcardMatchRule"/>
+
+### WildcardMatchRule
+A rule from the WildcardMatch module.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| gate | [uint64](#uint64) | optional | Traffic matching this new rule will be sent to this gate. |
+| priority | [int64](#int64) | optional | If a packet matches multiple rules, the rule with higher priority will be applied. If priorities are equal behavior is undefined. |
+| values | [uint64](#uint64) | repeated | The values to check for in each fieild. |
+| masks | [uint64](#uint64) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
 
 
 
