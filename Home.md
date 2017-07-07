@@ -11,7 +11,7 @@ Moving in to advanced territory:
 
 1. [Deep Dive into BESS Modules](Deep-Dive-into-BESS-Modules)
 2. [All Built-In Modules and Ports](Built-In-Modules-and-Ports)
-3. Write your own module
+3. [How to Write Your Own Module](How-to-Write-Your-Own-Module)
 4. [The BESS Scheduler](The-BESS-Scheduler)
 5. BESS Performance Tuning
 6. Digging in to the BESS Codebase
