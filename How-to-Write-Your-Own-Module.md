@@ -17,7 +17,7 @@ Message types for module initialization and command arguments are defined in `pr
 
 The module class should inherit `Module` from `core/module.h`. The minimum module class should include either `ProcessBatch()` or `RunTask()` function:
 
-```
+```cpp
 class MinimalModule final : public Module {
   public:
     CommandResponse Init(const bess::pb::MinimalModuleArg &arg);
@@ -30,7 +30,7 @@ class MinimalModule final : public Module {
 
 Finally, register the module class by appending this line to the `cc` file:
 
-```
+```cpp
 ADD_MODULE(MinimalModule, "minimal", "description of your module")
 ```
 
@@ -38,7 +38,7 @@ ADD_MODULE(MinimalModule, "minimal", "description of your module")
 
 In addition to `Init()`, modules may be configured via commands. To add a command, first define a `static const` variable `cmds` as well as command handlers inside the module class definition. 
 
-```
+```cpp
 class MinimalModule final : public Module {
  public:
   ...
@@ -52,7 +52,7 @@ class MinimalModule final : public Module {
 
 Then initialize this variable in the `cc` file:
 
-```
+```cpp
 const Commands MinimalModule::cmds = {
     {"add", "MinimalModuleCommandArg", MODULE_CMD_FUNC(&MinimalModule::CommandAdd), 0},
     {"clear", "EmptyArg", MODULE_CMD_FUNC(&MinimalModule::CommandClear), 0}};
