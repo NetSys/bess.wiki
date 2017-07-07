@@ -10,8 +10,8 @@ In general, writing a custom BESS module is very simple:
 
 Message types for module initialization and command arguments are defined in `protobuf/module_msg.proto`. [Built In Modules and Ports](Built-In-Modules-and-Ports) documents all built-in types. You may need to define new types for your custom module. Types follow the naming convention below:
 
-- Init: `[ModuleName]Arg` (e.g. `QueueArg`)
-- Command: `[ModuleName]Command[CommandName]Arg` (e.g. `BPFCommandClearArg`)
+- Init argument: `[ModuleName]Arg` (e.g. `QueueArg`)
+- Command argument: `[ModuleName]Command[CommandName]Arg` (e.g. `BPFCommandClearArg`)
 
 ## Module Class
 
