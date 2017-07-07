@@ -2,7 +2,7 @@
 
 Module is the basic building block in BESS. Each module performs some particular task on packets (e.g., remove VLAN tag from packet header). Operators or external controllers specify what kind of modules to use, how many of them, and how to interconnect them in the **datapath pipeline**. In other words, the behavior of BESS will depend on how modules are composed and configured in the pipeline.
 
-If there is no module that exactly meets your needs, you will need to implement your own module. For more information on how to actually implement a custom module, also refer to [this page](writing_modules.md). This page only discusses the internal design of BESS modules, not implementation details.
+If there is no module that exactly meets your needs, you will need to implement your own module. For more information on how to actually implement a custom module, also refer to [this page](How-to-Write-Your-Own-Module). This page only discusses the internal design of BESS modules, not implementation details.
 
 
 ### Module class vs. module instance
