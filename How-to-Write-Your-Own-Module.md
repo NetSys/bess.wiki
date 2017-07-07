@@ -36,7 +36,7 @@ ADD_MODULE(MinimalModule, "minimal", "description of your module")
 
 ## Command
 
-In addition to `Init()`, modules may accept commands. To add a command, first define a `static const` variable `cmds` as well as command handlers inside the module class definition. 
+In addition to `Init()`, modules may be configured via commands. To add a command, first define a `static const` variable `cmds` as well as command handlers inside the module class definition. 
 
 ```
 class MinimalModule final : public Module {
