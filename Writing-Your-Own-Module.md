@@ -15,7 +15,7 @@ Message types for module initialization and command arguments are defined in `pr
 
 ## Module Class
 
-The module class should inherit `Module` from `core/module.h`. The minimum module class should include either `ProcessBatch()` or `RunTask()` function:
+The module class should inherit `Module` from `core/module.h`. A minimum module class should include either `ProcessBatch()` or `RunTask()` function:
 
 ```cpp
 class MinimalModule final : public Module {
