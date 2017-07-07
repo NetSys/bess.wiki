@@ -58,4 +58,4 @@ const Commands MinimalModule::cmds = {
     {"clear", "EmptyArg", MODULE_CMD_FUNC(&MinimalModule::CommandClear), 0}};
 ```
 
-`Commands` is simply `std::vector<struct Command>`. The last field of `struct Command` denotes whether the command is thread-safe or not.
+`Commands` is simply a `typedef` of `std::vector<struct Command>`. The last field of `struct Command` denotes whether the command is thread-safe or not.
