@@ -1,6 +1,6 @@
 ## Module details
 
-Module is the basic building block in BESS. Each module performs some particular task on packets (e.g., remove VLAN tag from packet header). Operators or external controllers specify what kind of modules to use, how many of them, and how to interconnect them in the **datapath pipeline**. In other words, the behavior of BESS will depend on how modules are composed and configured in the pipeline.
+Modules are the basic building blocks of BESS. Each module performs some particular task on packets (e.g., remove VLAN tag from packet header). Operators or external controllers specify what kind of modules to use, how many of them, and how to interconnect them in the **datapath pipeline**. In other words, the behavior of BESS will depend on how modules are composed and configured in the pipeline.
 
 If there is no module that exactly meets your needs, you will need to implement your own module. For more information on how to actually implement a custom module, also refer to [this page](Writing-Your-Own-Module). This page only discusses the internal design of BESS modules, not implementation details.
 
@@ -84,7 +84,7 @@ In contrast, per-worker memory is allocated for each worker thread. Since its us
 
 There are four methods for an external controller to interact with modules in the BESS datapath pipeline:
 
-1. **Intiailization**: When the controller creates a module, it can provide configuration options to the module. The `Init()` virtual function takes the options as an `protobuf` message.
+1. **Initialization**: When the controller creates a module, it can provide configuration options to the module. The `Init()` virtual function takes the options as an `protobuf` message.
 2. **Query interface**: This is a request/response interface for modules. Controllers can make a request to a module, then the module returns a response to the controller. The requests and responses are `protobuf` messages, and their format and semantics are module specific.
 3. **Event channel**: This is an one-way channel between a controller and a module instance. It can be either controller-to-module or module-to-controller. The channel carries messages, each of which is an `protobuf` message.
 
