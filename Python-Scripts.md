@@ -70,6 +70,10 @@ Test scripts, which are found in `bessctl/conf/testing/module_tests/` and are ru
 
     Bound to the result of `import scapy.all as scapy`.
 
+* `time`
+
+    Bound to the result of `import time`.
+
 * `SOCKET_PATH`
 
     Contains (as a string) the path in which sockets created by `gen_socket_and_port` live.
