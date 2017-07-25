@@ -52,11 +52,11 @@ The rest of the standard namespace consists of the following:
 
 * `__bess_env__(key, default=None)`
 
-    The environment fetcher for the syntactic-sugar `$ENV!default`.
+    The environment fetcher for the syntactic-sugar `$ENV!default`.  Your Python code will be clearer if you just use `os.getenv()`, and your BESS code will be clearer with the BESS syntax.  We mention this here only for completeness.
 
 * `__bess_module__(module_names, mclass_name, *args, **kwargs)`
 
-    The module and port instance builder.  If 
+    The module and port instance builder.  As with `__bess_env__`, this is really an internal function mentioned here only for completeness.
 
 * `ConfError`
 
