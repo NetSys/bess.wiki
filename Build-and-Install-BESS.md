@@ -10,12 +10,6 @@ If you want to run BESS in a bare-metal machine, please skip this section. Alter
     cd bess/env
     vagrant up
 
-(Temporary note - the Vagrantfile here needs to be modified to allocate 5 GB instead of 2 GB.  Replace:
-    vb.memory = 2048
-with:
-    vb.memory = 5120
-until the repository has this change put in.)
-
 Vagrant will automatically provision the VM and install all the dependencies for you. The cloned BESS codebase in the host machine is mapped to `/opt/bess` in the VM. You should be able to build BESS in the VM:
 
     vagrant ssh
