@@ -72,7 +72,7 @@ Test scripts, which are found in `bessctl/conf/testing/module_tests/` and are ru
 
 * `socket`, `time`
 
-    Bound to the result of `import socket` and `import time`, ctively.
+    Bound to the result of `import socket` and `import time`, respectively.
 
 * `SOCKET_PATH`
 
