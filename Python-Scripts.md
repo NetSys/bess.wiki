@@ -70,9 +70,9 @@ Test scripts, which are found in `bessctl/conf/testing/module_tests/` and are ru
 
     Bound to the result of `import scapy.all as scapy`.
 
-* `time`
+* `socket`, `time`
 
-    Bound to the result of `import time`.
+    Bound to the result of `import socket` and `import time`, ctively.
 
 * `SOCKET_PATH`
 
