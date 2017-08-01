@@ -82,7 +82,7 @@ Test scripts, which are found in `bessctl/conf/testing/module_tests/` and are ru
 
     Contains (as a string) a unique timestamp that is useful for making unique file or socket names.
 
-* `gen_socket_and_port(sockname)`
+* `gen_socket_and_port(sockname, timeout=5)`
 
     Takes a string and returns a pair of items: a BESS `UnixSocketPort` instance that allows sending and receiving data over an `AF_UNIX SOCK_SEQPACKET` socket, and the Python socket instance that is connected to this BESS port.  Thus you might write:
 
@@ -94,6 +94,8 @@ Test scripts, which are found in `bessctl/conf/testing/module_tests/` and are ru
       ... -> PortOut(port=p.name)
 
     and then call `s.recv(2048)` to get the bytes.
+
+    By default, the socket's timeout is set to 5 seconds.  Override the default to choose a different timeout.
 
 * `gen_packet(proto, src_ip, dst_ip, ip_ttl=64, srcport=1001, dstport=1002)`
 
