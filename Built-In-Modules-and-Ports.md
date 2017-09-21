@@ -172,6 +172,14 @@ __Output Gates__: 1
 
 
 
+<a name="bess.pb.Empty()"/>
+
+### Empty()
+
+
+
+
+
 <a name="bess.pb.EtherEncap()"/>
 
 ### EtherEncap()
@@ -199,21 +207,8 @@ __Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [ExactMatch().Field](#bess.pb.ExactMatch().Field) | repeated | A list of ExactMatch Fields |
-
-
-
-<a name="bess.pb.ExactMatch().Field"/>
-
-### ExactMatch().Field
-An ExactMatch Field specifies a field over which to check for ExactMatch rules. Field may be in EITHER the packet's data OR it's metadata attributes.
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional | The length, in bytes, of the field to inspect. |
-| mask | [uint64](#uint64) | optional | A bitmask over the field to specify which bits to inspect (default 0xff). |
-| attribute | [string](#string) | optional | Metadata attribute name, if field resides in metadata. |
-| offset | [int64](#int64) | optional | The offset, in bytes, from the start of the packet that the field resides in (if field resides in packet data).. |
+| fields | [Field](#bess.pb.Field) | repeated | A list of ExactMatch Fields |
+| masks | [FieldData](#bess.pb.FieldData) | repeated | mask(i) corresponds to the mask for field(i) |
 
 
 
@@ -231,7 +226,7 @@ Example use: `add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)`
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gate | [uint64](#uint64) | optional | The gate to forward out packets that mach this rule. |
-| fields | [bytes](#bytes) | repeated | The exact match values to check for |
+| fields | [FieldData](#bess.pb.FieldData) | repeated | The exact match values to check for |
 
 
 
@@ -252,7 +247,7 @@ Example use: `delete(fields=[aton('12.3.4.5'), aton('5.4.3.2')])`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [bytes](#bytes) | repeated | The field values for the rule to be deleted. |
+| fields | [FieldData](#bess.pb.FieldData) | repeated | The field values for the rule to be deleted. |
 
 
 
@@ -345,20 +340,20 @@ __Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [GenericEncap().Field](#bess.pb.GenericEncap().Field) | repeated |  |
+| fields | [GenericEncap().EncapField](#bess.pb.GenericEncap().EncapField) | repeated |  |
 
 
 
-<a name="bess.pb.GenericEncap().Field"/>
+<a name="bess.pb.GenericEncap().EncapField"/>
 
-### GenericEncap().Field
-A GenericEncap field represents one field in the new packet header.
+### GenericEncap().EncapField
+An EncapField represents one field in the new packet header.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | size | [uint64](#uint64) | optional | The length of the field. |
 | attribute | [string](#string) | optional | The metadata attribute name to pull the field value from |
-| value | [uint64](#uint64) | optional | Or, the fixed value to insert into the packet (max 8 bytes). |
+| value | [FieldData](#bess.pb.FieldData) | optional | Or, the fixed value to insert into the packet. |
 
 
 
@@ -690,6 +685,21 @@ The MetadataTest module is used for internal testing purposes.
 
 
 
+<a name="bess.pb.MplsPop()"/>
+
+### MplsPop()
+The MPLS pop module removes MPLS labels
+
+__Input Gates__: 1
+__Output Gates__: 2
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| remove_eth_header | [bool](#bool) | optional |  |
+| next_eth_type | [uint32](#uint32) | optional | The next ETH type to set |
+
+
+
 <a name="bess.pb.NAT()"/>
 
 ### NAT()
@@ -777,6 +787,29 @@ __Output Gates__: 1
 | size | [uint64](#uint64) | optional | The maximum number of packets to store in the queue. |
 | prefetch | [bool](#bool) | optional | When prefetch is enabled, the module will perform CPU prefetch on the first 64B of each packet onto CPU L1 cache. Default value is false. |
 | backpressure | [bool](#bool) | optional |  |
+
+
+
+<a name="bess.pb.Queue.GetStatus()"/>
+
+### Queue.GetStatus()
+Modules that are queues or contain queues may contain functions
+`get_status()` that return Queue.GetStatusResponse.
+
+
+
+
+<a name="bess.pb.Queue.GetStatusResponse"/>
+
+### Queue.GetStatusResponse
+Modules that are queues or contain queues may contain functions
+`get_status()` that take no parameters and returns the queue occupancy and
+size.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| count | [uint64](#uint64) | optional | The number of packets currently in the queue. |
+| size | [uint64](#uint64) | optional | The maximum number of packets the queue can contain. |
 
 
 
@@ -872,8 +905,8 @@ __Output_Gates__: 1
 <a name="bess.pb.RandomUpdate()"/>
 
 ### RandomUpdate()
-The RandomUpdate module rewrites a random field in a packet with a random value
-between a specified min and max values.
+The RandomUpdate module rewrites a specified field (`offset` and `size`) in a packet
+with a random value between a specified min and max values.
 
 __Input Gates__: 1
 __Output Gates__: 1
@@ -1020,6 +1053,9 @@ __Output Gates__: 1
 
 ### SetMetadata().Attribute
 SetMetadata Attribute describes a metadata attribute and value to attach to every packet.
+If copying data from a packet buffer, SetMetadata can also logically shift
+then mask the value before storing it as metadata, i.e.,
+metadata_value = (packet_value >> `rshift_bits`) & `mask`.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -1027,7 +1063,9 @@ SetMetadata Attribute describes a metadata attribute and value to attach to ever
 | size | [uint64](#uint64) | optional | The size of values stored in this attribute in bytes. |
 | value_int | [uint64](#uint64) | optional | An integer value to store in the packet (host-order). |
 | value_bin | [bytes](#bytes) | optional | A binary value to store in the packet (host-order). |
-| offset | [int64](#int64) | optional | An index in the packet data to store copy into the metadata attribute. |
+| offset | [int32](#int32) | optional | An index in the packet data to store copy into the metadata attribute. |
+| mask | [bytes](#bytes) | optional | An array of bit masks to apply to each of the bytes copied starting from `offset`. If empty, the mask [0xFF,....,0xFF] will be used. |
+| rshift_bits | [int32](#int32) | optional | The number of bits to shift the value at `offset` by before masking. Must be a multiple of 8. Positive and negative values represent right and left shifts respectively. |
 
 
 
@@ -1253,7 +1291,7 @@ __Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| fields | [WildcardMatchField](#bess.pb.WildcardMatchField) | repeated | A list of WildcardMatch fields. |
+| fields | [Field](#bess.pb.Field) | repeated | A list of WildcardMatch fields. |
 
 
 
@@ -1268,8 +1306,8 @@ into the WildcardMatch module. For an example of code using WilcardMatch see
 | ----- | ---- | ----- | ----------- |
 | gate | [uint64](#uint64) | optional | Traffic matching this new rule will be sent to this gate. |
 | priority | [int64](#int64) | optional | If a packet matches multiple rules, the rule with higher priority will be applied. If priorities are equal behavior is undefined. |
-| values | [uint64](#uint64) | repeated | The values to check for in each fieild. |
-| masks | [uint64](#uint64) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
+| values | [FieldData](#bess.pb.FieldData) | repeated | The values to check for in each fieild. |
+| masks | [FieldData](#bess.pb.FieldData) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
 
 
 
@@ -1289,8 +1327,8 @@ The module WildcardMatch has a command `delete(...)` which removes a rule -- sim
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| values | [uint64](#uint64) | repeated | The values being checked for in the rule |
-| masks | [uint64](#uint64) | repeated | The bitmask from the rule. |
+| values | [FieldData](#bess.pb.FieldData) | repeated | The values being checked for in the rule |
+| masks | [FieldData](#bess.pb.FieldData) | repeated | The bitmask from the rule. |
 
 
 
@@ -1303,7 +1341,7 @@ returns the current set of running rules.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | default_gate | [uint64](#uint64) | optional | The default gate |
-| fields | [WildcardMatchField](#bess.pb.WildcardMatchField) | repeated | The fields provided in initializing WCM |
+| fields | [Field](#bess.pb.Field) | repeated | The fields provided in initializing WCM |
 | rules | [WildcardMatchRule](#bess.pb.WildcardMatchRule) | repeated | All rules provided via calls to `WilcardMatch.add(...)` |
 
 
@@ -1317,19 +1355,6 @@ the `set_default_gate(...)` function specifies which gate to send this extra tra
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gate | [uint64](#uint64) | optional |  |
-
-
-
-<a name="bess.pb.WildcardMatchField"/>
-
-### WildcardMatchField
-A field over which the WildcardMatch module should inspect.
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| size | [uint64](#uint64) | optional | The length in bytes of the field to inspect. |
-| offset | [uint64](#uint64) | optional | The field offset into the packet data, if the field lies in the packet itself. |
-| attribute | [string](#string) | optional | The metadata attribute to inspect, if the field is a metadata attribute. |
 
 
 
