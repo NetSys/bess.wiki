@@ -11,7 +11,7 @@ BESS utilizes DPDK Poll-Mode Drivers (PMDs) to perform high-performance packet I
 DPDK provides a script to (un)bind network interfaces. The following command with `--status` can be used to list all network interfaces in the system.
 
 ```sh
-$ bin/dpdk_devbind.py --status
+$ bin/dpdk-devbind.py --status
 
 Network devices using DPDK-compatible driver
 ============================================
@@ -34,13 +34,13 @@ Suppose we want the Intel X552 dual-port NIC (03:00.0 and 03:00.1) to be used by
 
 ```sh
 $ sudo modprobe uio_pci_generic
-$ sudo bin/dpdk_devbind.py -b uio_pci_generic 03:00.0 03:00.1
+$ sudo bin/dpdk-devbind.py -b uio_pci_generic 03:00.0 03:00.1
 ```
 
 Then you can see the ports moved to under the "DPDK-compatible driver" section. The ports are ready to be used by BESS.
 
 ```sh
-$ bin/dpdk_devbind.py --status
+$ bin/dpdk-devbind.py --status
 
 Network devices using DPDK-compatible driver
 ============================================
