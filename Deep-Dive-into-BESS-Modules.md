@@ -82,7 +82,7 @@ In contrast, per-worker memory is allocated for each worker thread. Since its us
 
 ### Controller interface for modules
 
-There are four methods for an external controller to interact with modules in the BESS datapath pipeline:
+There are three methods for an external controller to interact with modules in the BESS datapath pipeline:
 
 1. **Initialization**: When the controller creates a module, it can provide configuration options to the module. The `Init()` virtual function takes the options as an `protobuf` message.
 2. **Query interface**: This is a request/response interface for modules. Controllers can make a request to a module, then the module returns a response to the controller. The requests and responses are `protobuf` messages, and their format and semantics are module specific.
