@@ -34,7 +34,7 @@ Once you have your host configured, go ahead and clone the BESS codebase and cd 
 On Ubuntu 18.04 you can install all of the BESS build dependencies with the following commmand.
 
 ```
-sudo apt install make apt-transport-https ca-certificates build-essential g++-5 g++-6 g++-7 autoconf automake libtool make cmake pkg-config libpthread-stubs0-dev libunwind8-dev liblzma-dev zlib1g-dev libpcap-dev libssl-dev libnuma-dev curl git python python-dev python-pip python-scapy libgflags-dev libgoogle-glog-dev libgraph-easy-perl libgtest-dev linux-headers-generic lcov python-autopep8 libgrpc++-dev libprotobuf-dev libc-ares-dev libbenchmark-dev libgtest-dev protobuf-compiler protobuf-compiler-grpc
+sudo apt install make apt-transport-https ca-certificates g++ make pkg-config libunwind8-dev liblzma-dev zlib1g-dev libpcap-dev libssl-dev libnuma-dev git python libgflags-dev libgoogle-glog-dev libgraph-easy-perl libgtest-dev libgrpc++-dev libprotobuf-dev libc-ares-dev libbenchmark-dev libgtest-dev protobuf-compiler-grpc
 ```
 
 For older releases, BESS conveniently comes with all of its dependencies bundled in an Ansible script -- all you have to do is run the script and it will set everything up. A warning: the script will aggressively replace any conflicting packages (this is why we recommend a fresh install). Here's what to run in your shell:
