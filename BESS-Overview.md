@@ -11,7 +11,7 @@ To get started with BESS, you should know about four key components of BESS:
     * An ACL module, which receives packets on one input gate, and checks whether the packet header matches a blacklisted firewall rule. Packets which match a blacklisted rule are released on one gate, packets which do not match any blacklisted rule are released on another gate.
 * __bessctl__: this is the controller for bessd. bessctl offers a command-line interface allowing an administrator to configure which ports are connected to which modules, inspect where traffic is flowing within bessd, and a variety of other useful administrative commands.
 
-In the BESS repository, the code for bessd can be found in `core/`, the code for ports can be found in `core/drivers/`, the code for modules can be found in `core/modules/` and the core for bessctl can be found in `bessctl/`. If this is your first time using BESS, don't worry about the code so much -- we'll focus on getting BESS [built and running](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS) and how to use it first. 
+In the BESS repository, the code for bessd can be found in `core/`, the code for ports can be found in `core/drivers/`, the code for modules can be found in `core/modules/` and the code for bessctl can be found in `bessctl/`. If this is your first time using BESS, don't worry about the code so much -- we'll focus on getting BESS [built and running](https://github.com/NetSys/bess/wiki/Build-and-Install-BESS) and how to use it first. 
 
 ### Bonus Round: Does BESS Run in the Kernel?
 
