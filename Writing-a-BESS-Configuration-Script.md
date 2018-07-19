@@ -125,7 +125,7 @@ Some modules have functions, which let you update properties of the module after
     #create a rule telling ExactMatch to send odd numbered packets out gate 1, and even numbered packets out gate 0.
     em.add(fields=[0x1], gate=1)
     em.add(fields=[0x0], gate=0)
-    FlowGen(...) -> rr #push packets from Flowgen to RoundRobin (parameters omitted for brevity)
+    FlowGen(...) -> em #push packets from Flowgen to ExactMatch (parameters omitted for brevity)
     em:0 -> Sink()
     em:1 -> Sink()
 
