@@ -139,6 +139,7 @@ The following functions are used to interact with the scheduler from a BESS scri
   `limit` and `max_burst` are only used when creating `rate_limit` nodes: they control the rate of the resource used and the excess allowed.  They must be in the form of an object with the resource as key (which must be the same as the `resource` parameter) and an integer as value (e.g. `{'packet': 1000}`).  The node will schedule its children to consume no more than `limit` units per second.
 
 * `<module>.attach_task(parent='', wid=-1, module_taskid=0, priority=None, share=None)`
+
   `bess.attach_task(module_name, parent='', wid=-1, module_taskid=0, priority=None, share=None)`
 
   Moves a task in the scheduler tree.  The two forms are equivalent.
