@@ -49,7 +49,7 @@ While we have omitted some details so far, in the datapath pipeline modules are 
 
 ![Module gates](img/gates.png)
 
-In the figure input gates are colored green, and output gates are colored orange. For example, module A has one input and output gate for each. Its output gate is connected to the second (from the top) input gate of C, i.e., packets processed by A will be passed to module C via its second input gate. There are a few rules in how the gates are connected.
+In the figure input gates are colored green, and output gates are colored orange. For example, module A has one input and output gate. Its output gate is connected to the second (from the top) input gate of C, i.e., packets processed by A will be passed to module C via its second input gate. There are a few rules in how the gates are connected.
 
 * Each output gate can be used only once. For example, module A cannot be connected to both C and D, since it has only one gate.
 * An input gate can be used multiple times. See the second input gate of module C are connected from both A and B.
