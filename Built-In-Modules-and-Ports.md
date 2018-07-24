@@ -97,7 +97,7 @@ This command removes all filters from the module.
 
 ### Buffer()
 The Buffer module takes no parameters to initialize (ie, `Buffer()` is sufficient to create one).
-Buffer accepts packets and stores them; it may forard them to the next module only after it has
+Buffer accepts packets and stores them; it may forward them to the next module only after it has
 received enough packets to fill an entire PacketBatch.
 
 __Input Gates__: 1
@@ -109,11 +109,18 @@ __Output Gates__: 1
 <a name="bess.pb.Bypass()"/>
 
 ### Bypass()
-The Bypass module forwards packets without any processing. It requires no parameters to initialize. Bypass is useful primarily for testing and performance evaluation.
+The Bypass module forwards packets by emulating pre-defined packet processing overhead.
+It burns cpu cycles per_batch, per_packet, and per-bytes.
+Bypass is useful primarily for testing and performance evaluation.
 
 __Input Gates__: 1
 __Output Gates__: 1
 
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| cycles_per_batch | [uint32](#uint32) | optional |  |
+| cycles_per_packet | [uint32](#uint32) | optional |  |
+| cycles_per_byte | [uint32](#uint32) | optional |  |
 
 
 
@@ -123,6 +130,7 @@ __Output Gates__: 1
 The Module DRR provides fair scheduling of flows based on a quantum which is
 number of bytes allocated to each flow on each round of going through all flows.
 Examples can be found [./bessctl/conf/samples/drr.bess]
+
 __Input_Gates__: 1
 __Output_Gates__:  1
 
@@ -218,7 +226,7 @@ __Output Gates__: many (configurable)
 The ExactMatch module has a command `add(...)` that takes two parameters.
 The ExactMatch initializer specifies what fields in a packet to inspect; add() specifies
 which values to check for over these fields.
-add() inserts a new rule into the ExactMatch module such that traffic matching i
+add() inserts a new rule into the ExactMatch module such that traffic matching
 that bytestring will be forwarded
 out a specified gate.
 Example use: `add(fields=[aton('12.3.4.5'), aton('5.4.3.2')], gate=2)`
@@ -264,12 +272,26 @@ Example use in bessctl: `setDefaultGate(gate=2)`
 
 
 
+<a name="bess.pb.ExactMatchConfig"/>
+
+### ExactMatchConfig
+ExactMatchConfig represents the current runtime configuration
+of an ExactMatch module, as returned by get_runtime_config and
+set by set_runtime_config.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| default_gate | [uint64](#uint64) | optional |  |
+| rules | [ExactMatch.Add()](#bess.pb.ExactMatch.Add()) | repeated |  |
+
+
+
 <a name="bess.pb.FlowGen()"/>
 
 ### FlowGen()
 The FlowGen module generates simulated TCP flows of packets with correct SYN/FIN flags and sequence numbers.
 This module is useful for testing, e.g., a NAT module or other flow-aware code.
-Packets are generated off a base, "template" packet by modifying the IP src/dst and TCP src/dst. By default, only the ports are changed and will be modified by incrementing the template ports by up to 2000 more than the template values.
+Packets are generated off a base, "template" packet by modifying the IP src/dst and TCP src/dst. By default, only the ports are changed and will be modified by incrementing the template ports by up to 20000 more than the template values.
 
 __Input Gates__: 0
 __Output Gates__: 1
@@ -323,15 +345,15 @@ __Ouptut Gates__: 1
 The GenericEncap module adds a header to packets passing through it.
 Takes a list of fields. Each field is either:
 
- 1. {'size': X, 'value': Y}		(for constant values)
- 2. {'size': X, 'attribute': Y}	(for metadata attributes)
+ 1. {'size': X, 'value': Y}          (for constant values)
+ 2. {'size': X, 'attribute': Y}      (for metadata attributes)
 
-e.g.: GenericEncap([{'size': 4, 'value': 0xdeadbeef},
-                    {'size': 2, 'attribute': 'foo'},
-                    {'size': 2, 'value': 0x1234}])
+e.g.: `GenericEncap([{'size': 4, 'value': 0xdeadbeef},
+                     {'size': 2, 'attribute': 'foo'},
+                     {'size': 2, 'value': 0x1234}])`
 will prepend a 8-byte header:
-   de ad be ef <xx> <xx> 12 34
-where the 2-byte <xx> <xx> comes from the value of metadata attribute 'foo'
+   `de ad be ef <xx> <xx> 12 34`
+where the 2-byte `<xx> <xx>` comes from the value of metadata attribute `'foo'`
 for each packet.
 An example script using GenericEncap is in [`bess/bessctl/conf/samples/generic_encap.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/generic_encap.bess).
 
@@ -361,7 +383,8 @@ An EncapField represents one field in the new packet header.
 
 ### HashLB()
 The HashLB module partitions packets between output gates according to either
-a hash over their MAC src/dst (mode=l2), their IP src/dst (mode=l3), or the full IP/TCP 5-tuple (mode=l4).
+a hash over their MAC src/dst (`mode='l2'`), their IP src/dst (`mode='l3'`), the full
+IP/TCP 5-tuple (`mode='l4'`), or the N-tuple defined by `fields`.
 
 __Input Gates__: 1
 __Output Gates__: many (configurable)
@@ -369,7 +392,8 @@ __Output Gates__: many (configurable)
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gates | [int64](#int64) | repeated | A list of gate numbers over which to partition packets |
-| mode | [string](#string) | optional | The mode (l2, l3, or l4) for the hash function. |
+| mode | [string](#string) | optional | The mode (`'l2'`, `'l3'`, or `'l4'`) for the hash function. |
+| fields | [Field](#bess.pb.Field) | repeated | A list of fields that define a custom tuple. |
 
 
 
@@ -389,14 +413,18 @@ Example use in bessctl: `lb.setGates(gates=[0,1,2,3])`
 <a name="bess.pb.HashLB.SetMode()"/>
 
 ### HashLB.SetMode()
-The HashLB module has a command `set_mode(...)` which takes one parameter.
-The mode specifies whether the load balancer will hash over the src/dest ethernet header (l2),
-over the src/dest IP addresses (l3), or over the flow 5-tuple (l4).
+The HashLB module has a command `set_mode(...)` which takes two parameters.
+The `mode` parameter specifies whether the load balancer will hash over the
+src/dest ethernet header (`'l2'`), over the src/dest IP addresses (`'l3'`), or over
+the flow 5-tuple (`'l4'`).  Alternatively, if the `fields` parameter is set, the
+load balancer will hash over the N-tuple with the specified offsets and
+sizes.
 Example use in bessctl: `lb.set_mode('l2')`
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| mode | [string](#string) | optional | What fields to hash over, l1, l2, or l3 are only valid values. |
+| mode | [string](#string) | optional | What fields to hash over, `'l2'`, `'l3'`, and `'l4'` are only valid values. |
+| fields | [Field](#bess.pb.Field) | repeated | A list of fields that define a custom tuple. |
 
 
 
@@ -453,6 +481,20 @@ The IPLookup module has a command `clear()` which takes no parameters.
 This function removes all rules in the IPLookup table.
 Example use in bessctl: `myiplookuptable.clear()`
 
+
+
+
+<a name="bess.pb.IPLookup.Delete()"/>
+
+### IPLookup.Delete()
+The IPLookup module has a command `delete(...)` which takes two paramters.
+This function accepts the routing rules -- CIDR prefix, CIDR prefix length,
+Example use in bessctl: `table.delete(prefix='10.0.0.0', prefix_len=8)`
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| prefix | [string](#string) | optional | The CIDR IP part of the prefix to match |
+| prefix_len | [uint64](#uint64) | optional | The prefix length |
 
 
 
@@ -585,42 +627,76 @@ __Output Gates__: 1
 ### Measure()
 The measure module tracks latencies, packets per second, and other statistics.
 It should be paired with a Timestamp module, which attaches a timestamp to packets.
-The measure module will log how long (in nanoseconds) it has been for each packet it received since it was timsestamped.
-An example of the Measure module in use is in [`bess/bessctl/conf/perftest/latency/bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/latency.bess).
+The measure module will log how long (in nanoseconds) it has been for each packet it received since it was timestamped.
+This module is somewhat experimental and undergoing various changes.
+There is a test for the the Measure module in [`bessctl/module_tests/timestamp.py`](https://github.com/NetSys/bess/blob/master/bessctl/module_tests/timestamp.py).
 
 __Input Gates__: 1
 __Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| warmup | [int64](#int64) | optional | How long to wait, in seconds, between starting the module and taking measurements. |
 | offset | [uint64](#uint64) | optional | Where to store the current time within the packet, offset in bytes. |
 | jitter_sample_prob | [double](#double) | optional | How often the module should sample packets for inter-packet arrival measurements (to measure jitter). |
+| latency_ns_max | [uint64](#uint64) | optional | maximum latency expected, in ns (default 0.1 s) |
+| latency_ns_resolution | [uint32](#uint32) | optional | resolution, in ns (default 100) |
+
+
+
+<a name="bess.pb.Measure.GetSummary()"/>
+
+### Measure.GetSummary()
+The Measure module measures and collects latency/jitter data for packets
+annotated by a Timestamp module. Note that Timestamp and Measure module must reside
+on the server for accurate measurement (as a result, the most typical use case is
+measuring roundtrip time).
+Optionally, you can also retrieve percentile values by specifying points in
+"percentiles". For example, "percentiles" of [50.0, 99.0] will return
+[median, 99'th %-ile tail latency] in "percentile_values_ns" in the response.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| clear | [bool](#bool) | optional | if true, the data will be all cleared after read |
+| latency_percentiles | [double](#double) | repeated | ascending list of real numbers in [0.0, 100.0] |
+| jitter_percentiles | [double](#double) | repeated | ascending list of real numbers in [0.0, 100.0] |
 
 
 
 <a name="bess.pb.Measure.GetSummaryResponse"/>
 
 ### Measure.GetSummaryResponse
-The Measure module function `get_summary()` takes no parameters and returns
-the following values.
+The Measure module function `get_summary()` returns the following values.
+Note that the resolution value tells you how grainy the samples are,
+e.g., 100 means that anything from 0-99 ns counts as "0",
+anything from 100-199 counts as "100", and so on.  The average
+is of samples using this graininess, but (being a result of division)
+may not be a multiple of the resolution.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | timestamp | [double](#double) | optional | Seconds since boot. |
-| packets | [uint64](#uint64) | optional | The total number of packets seen by this module. |
-| bits | [uint64](#uint64) | optional | The total number of bits seen by this module. |
-| total_latency_ns | [uint64](#uint64) | optional | Sum of all round trip times across all packets |
-| latency_min_ns | [uint64](#uint64) | optional | The minimum latency for any packet observed by the Measure module. |
-| latency_avg_ns | [uint64](#uint64) | optional | The average latency for all packets. |
-| latency_max_ns | [uint64](#uint64) | optional | The max latency for any packet |
-| latency_50_ns | [uint64](#uint64) | optional | The 50th percentile latency over all packets |
-| latency_99_ns | [uint64](#uint64) | optional | The 99th percentile latency over all packets. |
-| jitter_min_ns | [uint64](#uint64) | optional | The minimum observed jitter. |
-| jitter_avg_ns | [uint64](#uint64) | optional | The average observed jitter. |
-| jitter_max_ns | [uint64](#uint64) | optional | The max observed jitter. |
-| jitter_50_ns | [uint64](#uint64) | optional | The 50th percentile of jitter. |
-| jitter_99_ns | [uint64](#uint64) | optional | The 99th percentile of jitter. |
+| packets | [uint64](#uint64) | optional | Total # of packets seen by this module. |
+| bits | [uint64](#uint64) | optional | Total # of bits seen by this module. |
+| latency | [Measure.GetSummaryResponse.Histogram](#bess.pb.Measure.GetSummaryResponse.Histogram) | optional |  |
+| jitter | [Measure.GetSummaryResponse.Histogram](#bess.pb.Measure.GetSummaryResponse.Histogram) | optional |  |
+
+
+
+<a name="bess.pb.Measure.GetSummaryResponse.Histogram"/>
+
+### Measure.GetSummaryResponse.Histogram
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| count | [uint64](#uint64) | optional | Total # of measured data points, including above_range |
+| above_range | [uint64](#uint64) | optional | # of data points for the "too large value" bucket |
+| resolution_ns | [uint64](#uint64) | optional | resolution of measured data |
+| min_ns | [uint64](#uint64) | optional |  |
+| avg_ns | [uint64](#uint64) | optional |  |
+| max_ns | [uint64](#uint64) | optional |  |
+| total_ns | [uint64](#uint64) | optional |  |
+| percentile_values_ns | [uint64](#uint64) | repeated |  |
 
 
 
@@ -703,19 +779,47 @@ __Output Gates__: 2
 <a name="bess.pb.NAT()"/>
 
 ### NAT()
-The NAT module implements IPv4 address/port translation, rewriting packet
-source addresses with external addresses as specified. Currently only
-supports TCP/UDP/ICMP. Note that address/port in packet payload
-(e.g., FTP, SIP, RTSP, etc.) are NOT translated.
+The NAT module implements Dynamic IPv4 address/port translation,
+rewriting packet source addresses with external addresses as specified,
+and destination addresses for packets on the reverse direction.
+L3/L4 checksums are updated correspondingly.
 To see an example of NAT in use, see:
 [`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
 
-__Input Gates__: 2
-__Output Gates__: 2
+Currently only supports TCP/UDP/ICMP.
+Note that address/port in packet payload (e.g., FTP) are NOT translated.
+
+__Input Gates__: 2 (0 for internal->external, and 1 for external->internal direction)
+__Output Gates__: 2 (same as the input gate)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| ext_addrs | [string](#string) | repeated | list of external IP addresses |
+| ext_addrs | [NAT().ExternalAddress](#bess.pb.NAT().ExternalAddress) | repeated | list of external IP addresses |
+
+
+
+<a name="bess.pb.NAT().ExternalAddress"/>
+
+### NAT().ExternalAddress
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| ext_addr | [string](#string) | optional |  |
+| port_ranges | [NAT().PortRange](#bess.pb.NAT().PortRange) | repeated |  |
+
+
+
+<a name="bess.pb.NAT().PortRange"/>
+
+### NAT().PortRange
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| begin | [uint32](#uint32) | optional |  |
+| end | [uint32](#uint32) | optional |  |
+| suspended | [bool](#bool) | optional |  |
 
 
 
@@ -810,13 +914,16 @@ size.
 | ----- | ---- | ----- | ----------- |
 | count | [uint64](#uint64) | optional | The number of packets currently in the queue. |
 | size | [uint64](#uint64) | optional | The maximum number of packets the queue can contain. |
+| enqueued | [uint64](#uint64) | optional | total enqueued |
+| dequeued | [uint64](#uint64) | optional | total dequeued |
+| dropped | [uint64](#uint64) | optional | total dropped |
 
 
 
 <a name="bess.pb.Queue.SetBurst()"/>
 
 ### Queue.SetBurst()
-The module QueueInc has a function `set_burst(...)` that allows you to specify
+The module Queue has a function `set_burst(...)` that allows you to specify
 the maximum number of packets to be stored in a single PacketBatch released
 by the module.
 
@@ -829,7 +936,7 @@ by the module.
 <a name="bess.pb.Queue.SetSize()"/>
 
 ### Queue.SetSize()
-The module QueueInc has a function `set_size(...)` that allows specifying the
+The module Queue has a function `set_size(...)` that allows specifying the
 size of the queue in total number of packets.
 
 | Field | Type | Label | Description |
@@ -841,7 +948,7 @@ size of the queue in total number of packets.
 <a name="bess.pb.QueueInc()"/>
 
 ### QueueInc()
-The QueueInc produces input packets from a physical or virtual port.
+The module QueueInc produces input packets from a physical or virtual port.
 Unlike PortInc, it supports multiqueue ports.
 For details on how to configure QueueInc with DPDK, virtualports,
 libpcap, etc, see the sidebar in the wiki.
@@ -888,17 +995,42 @@ __Output Gates__: 0
 
 
 
-<a name="bess.pb.RandomDrop()"/>
+<a name="bess.pb.RandomSplit()"/>
 
-### RandomDrop()
-The RandomDrop module randomly drops packets with a pre-defined probability.
+### RandomSplit()
+The RandomSplit module randomly split/drop packets
 
 __InputGates__: 1
-__Output_Gates__: 1
+__Output Gates__: many (configurable)
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| drop_rate | [double](#double) | optional |  |
+| drop_rate | [double](#double) | optional | Probability of dropping packet. |
+| gates | [int64](#int64) | repeated | A list of gate numbers to split the traffic. |
+
+
+
+<a name="bess.pb.RandomSplit.SetDroprate()"/>
+
+### RandomSplit.SetDroprate()
+The RandomSplit module has a function `set_droprate(...)` which specifies
+the probability of dropping packets
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| drop_rate | [double](#double) | optional | Probability of dropping packet. |
+
+
+
+<a name="bess.pb.RandomSplit.SetGates()"/>
+
+### RandomSplit.SetGates()
+The RandomSplit module has a function `set_gates(...)` which changes
+the total number of output gates in the module.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| gates | [int64](#int64) | repeated | A list of gate numbers to split the traffic. |
 
 
 
@@ -925,7 +1057,7 @@ in each packet processed.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| offset | [int64](#int64) | optional | Offset in bytes for where to rewrite. |
+| offset | [int64](#int64) | optional | Offset in bytes of where to rewrite. |
 | size | [uint64](#uint64) | optional | The number of bytes to write. |
 | min | [uint64](#uint64) | optional | The minimum value to insert into the packet. |
 | max | [uint64](#uint64) | optional | The maximum value to insert into the packet. |
@@ -1005,7 +1137,7 @@ __Output Gates__: many (configurable)
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | gates | [int64](#int64) | repeated | A list of gate numbers to split packets across. |
-| mode | [string](#string) | optional | Whether to split across gate with every 'packet' or every 'batch'. |
+| mode | [string](#string) | optional | Whether to split across gate with every `'packet'` or every `'batch'`. |
 
 
 
@@ -1029,7 +1161,7 @@ to balance traffic across gates per-packet or per-batch.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| mode | [string](#string) | optional | whether to perform 'packet' or 'batch' round robin partitioning. |
+| mode | [string](#string) | optional | whether to perform `'packet'` or `'batch'` round robin partitioning. |
 
 
 
@@ -1064,7 +1196,7 @@ metadata_value = (packet_value >> `rshift_bits`) & `mask`.
 | value_int | [uint64](#uint64) | optional | An integer value to store in the packet (host-order). |
 | value_bin | [bytes](#bytes) | optional | A binary value to store in the packet (host-order). |
 | offset | [int32](#int32) | optional | An index in the packet data to store copy into the metadata attribute. |
-| mask | [bytes](#bytes) | optional | An array of bit masks to apply to each of the bytes copied starting from `offset`. If empty, the mask [0xFF,....,0xFF] will be used. |
+| mask | [bytes](#bytes) | optional | An array of bit masks to apply to each of the bytes copied starting from `offset`. If empty, the mask `[0xFF,....,0xFF]` will be used. |
 | rshift_bits | [int32](#int32) | optional | The number of bits to shift the value at `offset` by before masking. Must be a multiple of 8. Positive and negative values represent right and left shifts respectively. |
 
 
@@ -1085,6 +1217,9 @@ __Output Gates__: 0
 ### Source()
 The Source module generates packets with no payload contents.
 
+__Input Gates__: 0
+__Output Gates__: 1
+
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | pkt_size | [uint64](#uint64) | optional | The size (in bytes) of packet data to produce. |
@@ -1097,9 +1232,6 @@ The Source module generates packets with no payload contents.
 The Source module has a function `set_burst(...)` which
 specifies the maximum number of packets to release in a single packetbatch
 from the module.
-
-__Input Gates__: 0
-__Output Gates__: 1
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -1137,12 +1269,64 @@ __Output Gates__: many (up to 2^(size * 8))
 
 
 
+<a name="bess.pb.StaticNAT()"/>
+
+### StaticNAT()
+Static NAT module implements one-to-one translation of source/destination
+IPv4 addresses. No port number is translated.
+L3/L4 checksums are updated correspondingly.
+To see an example of NAT in use, see:
+[`bess/bessctl/conf/samples/nat.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/nat.bess)
+
+Forward direction (from input gate 0 to output gate 0):
+ - Source IP address is updated, from internal to external address.
+Reverse direction (from input gate 1 to output gate 1):
+ - Destination IP address is updated, from external to internal address.
+If the original address is outside any of the ranges, packets are forwarded
+without NAT.
+
+Note that address in packet payload (e.g., FTP) are NOT translated.
+
+__Input Gates__: 2 (0 for internal->external, and 1 for external->internal direction)
+__Output Gates__: 2 (same as the input gate)
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| pairs | [StaticNAT().AddressRangePair](#bess.pb.StaticNAT().AddressRangePair) | repeated |  |
+
+
+
+<a name="bess.pb.StaticNAT().AddressRange"/>
+
+### StaticNAT().AddressRange
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| start | [string](#string) | optional | first IP address to use |
+| end | [string](#string) | optional | last IP address to use |
+
+
+
+<a name="bess.pb.StaticNAT().AddressRangePair"/>
+
+### StaticNAT().AddressRangePair
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| int_range | [StaticNAT().AddressRange](#bess.pb.StaticNAT().AddressRange) | optional |  |
+| ext_range | [StaticNAT().AddressRange](#bess.pb.StaticNAT().AddressRange) | optional | should be the same size as int_range |
+
+
+
 <a name="bess.pb.Timestamp()"/>
 
 ### Timestamp()
-The timestamp module takes no parameters. It inserts the current
+The timestamp module takes an offset parameter. It inserts the current
 time in nanoseconds into the packet, to be used for latency measurements
-alongside the Measure module.
+alongside the Measure module.  The default offset is after an IPv4 UDP
+header.
 
 __Input Gates__: 1
 __Output Gates__: 1
@@ -1195,8 +1379,11 @@ the module.
 The URLFilter performs TCP reconstruction over a flow and blocks
 connections which mention a banned URL.
 
-__Input Gates__: 1
+__Input Gates__: 2
 __Output Gates__: 2
+
+Note that the add() command takes this same argument, and the
+clear() command takes an empty argument.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
@@ -1213,6 +1400,20 @@ A URL consists of a host and a path.
 | ----- | ---- | ----- | ----------- |
 | host | [string](#string) | optional | Host field, e.g. "www.google.com" |
 | path | [string](#string) | optional | Path prefix, e.g. "/" |
+
+
+
+<a name="bess.pb.UrlFilterConfig"/>
+
+### UrlFilterConfig
+The runtime configuration of a URLFilter is the current
+blacklist.  This means that getting the () gets an *empty*
+list: we assume anyone using get_initial_arg is also using
+get_runtime_config.
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| blacklist | [UrlFilter().Url](#bess.pb.UrlFilter().Url) | repeated |  |
 
 
 
@@ -1244,7 +1445,7 @@ __Output Gates__: 1
 <a name="bess.pb.VLANSplit()"/>
 
 ### VLANSplit()
-Splits packets across output gates according to VLAN id (e.g., id 3 goes out gate 3.
+Splits packets across output gates according to VLAN id (e.g., id 3 goes out gate 3).
 
 __Input Gates__: 1
 __Output Gates__: many
@@ -1281,8 +1482,8 @@ __Output Gates__: 1
 
 ### WildcardMatch()
 The WildcardMatch module matches over multiple fields in a packet and
-pushes packets that do match out specified gate, and those that don't out a default
-gate. WildcardMatch is initialized wtih the fields it should inspect over,
+pushes packets that do match out a specified gate, and those that don't out a default
+gate. WildcardMatch is initialized with the fields it should inspect over,
 rules are added via the `add(...)` function.
 An example of WildcardMatch is in [`bess/bessctl/conf/samples/wildcardmatch.bess`](https://github.com/NetSys/bess/blob/master/bessctl/conf/samples/wildcardmatch.bess)
 
@@ -1306,8 +1507,8 @@ into the WildcardMatch module. For an example of code using WilcardMatch see
 | ----- | ---- | ----- | ----------- |
 | gate | [uint64](#uint64) | optional | Traffic matching this new rule will be sent to this gate. |
 | priority | [int64](#int64) | optional | If a packet matches multiple rules, the rule with higher priority will be applied. If priorities are equal behavior is undefined. |
-| values | [FieldData](#bess.pb.FieldData) | repeated | The values to check for in each fieild. |
-| masks | [FieldData](#bess.pb.FieldData) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
+| values | [FieldData](#bess.pb.FieldData) | repeated | The values to check for in each field. |
+| masks | [FieldData](#bess.pb.FieldData) | repeated | The bitmask for each field -- set `0x0` to ignore the field altogether. |
 
 
 
@@ -1332,20 +1533,6 @@ The module WildcardMatch has a command `delete(...)` which removes a rule -- sim
 
 
 
-<a name="bess.pb.WildcardMatch.GetRulesResponse"/>
-
-### WildcardMatch.GetRulesResponse
-The module WildcardMatch has a function `get_rules()` which
-returns the current set of running rules.
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| default_gate | [uint64](#uint64) | optional | The default gate |
-| fields | [Field](#bess.pb.Field) | repeated | The fields provided in initializing WCM |
-| rules | [WildcardMatchRule](#bess.pb.WildcardMatchRule) | repeated | All rules provided via calls to `WilcardMatch.add(...)` |
-
-
-
 <a name="bess.pb.WildcardMatch.SetDefaultGate()"/>
 
 ### WildcardMatch.SetDefaultGate()
@@ -1358,17 +1545,52 @@ the `set_default_gate(...)` function specifies which gate to send this extra tra
 
 
 
-<a name="bess.pb.WildcardMatchRule"/>
+<a name="bess.pb.WildcardMatchConfig"/>
 
-### WildcardMatchRule
-A rule from the WildcardMatch module.
+### WildcardMatchConfig
+WildcardMatchConfig represents the current runtime configuration
+of a WildcardMatch module, as returned by get_runtime_config and
+set by set_runtime_config.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| gate | [uint64](#uint64) | optional | Traffic matching this new rule will be sent to this gate. |
-| priority | [int64](#int64) | optional | If a packet matches multiple rules, the rule with higher priority will be applied. If priorities are equal behavior is undefined. |
-| values | [uint64](#uint64) | repeated | The values to check for in each fieild. |
-| masks | [uint64](#uint64) | repeated | The bitmask for each field -- set 0x0 to ignore the field altogether. |
+| default_gate | [uint64](#uint64) | optional |  |
+| rules | [WildcardMatch.Add()](#bess.pb.WildcardMatch.Add()) | repeated |  |
+
+
+
+<a name="bess.pb.WorkerSplit()"/>
+
+### WorkerSplit()
+WorkerSplit splits packets based on the worker calling ProcessBatch(). It has
+two modes.
+1) Packets from worker `x` are mapped to output gate `x`. This is the default
+   mode.
+2) When the `worker_gates` field is set, packets from a worker `x` are mapped
+   to `worker_gates[x]`.  In this mode, packet batches from workers not
+   mapped to an output gate will be dropped.
+
+Calling the `reset` command with an empty `worker_gates` field will revert
+WorkerSplit to the default mode.
+
+__Input Gates__: 1
+__Output Gates__: many
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| worker_gates | [WorkerSplit().WorkerGatesEntry](#bess.pb.WorkerSplit().WorkerGatesEntry) | repeated |  |
+
+
+
+<a name="bess.pb.WorkerSplit().WorkerGatesEntry"/>
+
+### WorkerSplit().WorkerGatesEntry
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| key | [uint32](#uint32) | optional |  |
+| value | [uint32](#uint32) | optional |  |
 
 
 
