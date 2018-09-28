@@ -44,6 +44,7 @@ For older releases, BESS conveniently comes with all of its dependencies bundled
     sudo apt-get update
     sudo apt-get install -y ansible
     ansible-playbook -i localhost, -c local env/build-dep.yml
+    ansible-playbook -i localhost, -c local env/runtime.yml  # if you want to run BESS on the same machine.
     sudo reboot
 
 ## Start hugepages
