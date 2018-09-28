@@ -43,7 +43,7 @@ For older releases, BESS conveniently comes with all of its dependencies bundled
     sudo apt-add-repository -y ppa:ansible/ansible
     sudo apt-get update
     sudo apt-get install -y ansible
-    ansible-playbook -K -t package -i localhost, -c local env/build-dep.yml
+    ansible-playbook -i localhost, -c local env/build-dep.yml
     sudo reboot
 
 ## Start hugepages
