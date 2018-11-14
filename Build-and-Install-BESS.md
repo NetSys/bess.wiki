@@ -68,10 +68,14 @@ Return to your `bess/` directory (the downloaded, cloned repository) and run `./
 
 Assuming building BESS was successful, you should now be ready to use bessctl to start up a bessd switch and configure it. Here's what to do from your `bess/` directory:
 
-    cd bessctl/
-    ./bessctl
+    $ cd bessctl/
+    $ ./bessctl
+    Type "help" for more information.
+    Connection to localhost:10514 failed
+    Perhaps bessd daemon is not running locally? Try "daemon start".
+    <disconnected> $
 
-You will now enter a command line interface. You should see an error saying that no bess daemon is running -- here's how to start bessd:
+You will now enter a command line interface. Don't worry about the `Connection to localhost:10514 failed` warning; it just tells you that the BESS daemon (bessd) is not running. Here's how to start bessd:
 
     > daemon start
 
