@@ -49,6 +49,11 @@ For older releases, BESS conveniently comes with all of its dependencies bundled
     ansible-playbook -i localhost, -c local env/runtime.yml  # if you want to run BESS on the same machine.
     sudo reboot
 
+Return to the CM shell and reload vagrant in order to remount the `/opt/bess` directory:
+    vagrant up
+    vagrant reload
+    vagrant ssh
+
 ## Start hugepages
 
 Every time you reboot the system, you have to set up hugepages. Note that this step is not just for installation! Every time you reboot and want to use bess, you need to run the following:
