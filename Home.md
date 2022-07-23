@@ -1,4 +1,4 @@
-Welcome to the BESS wiki! BESS stands for the Berkeley Extensible Software Switch. BESS was developed at the [University of California, Berkeley](http://netsys.cs.berkeley.edu) and at [Nefeli Networks](http://nefeli.io). Contributors to BESS include students, researchers, and developers who care about networking with high performance and high customizability. BESS is open-source under a BSD license.
+Welcome to the BESS wiki! BESS stands for the Berkeley Extensible Software Switch. BESS was developed at the [University of California, Berkeley](http://netsys.cs.berkeley.edu) and at [Nefeli Networks](http://nefeli.io). Contributors to BESS include students, researchers, and developers who care about networking with high performance and high customizability. BESS is open-source.Most files are licensed under the BSD3 license.
 
 If you are new to BESS, we recommend you start here:
 
